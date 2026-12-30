@@ -1,7 +1,7 @@
 import { SERIES, estado } from './store.js';
 import { quien } from './nombres.js';
 export function pedido(v) {
-  const largo = { gran:'260 a 320 palabras (unos 75 a 95 segundos)', chiclito:'80 a 110 palabras (unos 30 segundos)', revento:'300 a 360 palabras, con 4 noticias de los últimos 7 días' }[v.serie];
+  const largo = { gran:'400 a 480 palabras (unos 2 minutos)', chiclito:'210 a 240 palabras (cerca de 1 minuto)', revento:'400 a 460 palabras (unos 2 minutos), con 4 noticias de los últimos 7 días' }[v.serie];
   return `Escribes los guiones de @${quien(estado().usuario).u}, la cuenta personal de alguien de Chile en TikTok e Instagram que cuenta historias de cultura pop a cámara, con fotos de fondo (pantalla verde).
 
 TEMA: ${v.titulo || '(sin título)'}
@@ -10,13 +10,13 @@ ${v.pista ? 'QUÉ INVESTIGAR: ' + v.pista : ''}
 
 PRIMERO investiga en la web. Usa solo hechos que encuentres en al menos dos fuentes confiables. Lo que venga de una sola persona va como "según contó…". Nada de rumores presentados como hechos, nada sobre menores ni salud mental sin confirmación pública de la persona.
 
-ESCRIBE un guion de ${largo}, para leer en voz alta, en español de Chile suave: tuteo, frases cortas, tono de amiga o amigo que te cuenta algo increíble. Cero relleno.
+ESCRIBE un guion de ${largo}, para leer en voz alta, en español de Chile suave: tuteo, frases cortas, tono de amiga o amigo que te cuenta algo increíble. Se alarga con más hechos, citas y detalles comprobados, nunca con relleno ni repitiendo.
 
-ESTRUCTURA, un bloque por foto (7 a 10 bloques):
+ESTRUCTURA, un bloque por foto, de 25 a 55 palabras cada uno (${v.serie === 'chiclito' ? '7' : '9 a 13'} bloques):
 - Gancho: una pregunta que ponga a quien mira en el lugar del protagonista ("¿Te imaginas que…? Le pasó a…"), o "¿Me creerías si te digo que…?", o "¿Te acuerdas de…?". Menos de 8 segundos.
 - Entrada: "${quien(estado().usuario).saludo} es la de…".
 - Contexto: año y lugar concretos.
-- Nudo: 2 o 3 bloques; cada uno abre una pregunta nueva. Detalles específicos (edades, fechas, citas).
+- Nudo: ${v.serie === 'chiclito' ? '2 o 3' : '4 a 7'} bloques, repartidos antes y después del giro; cada uno abre una pregunta nueva. Detalles específicos (edades, fechas, citas).
 - Giro: donde todo cambia.
 - Pop: el dato más fuerte, dicho en pocas palabras.
 - Cierre: qué pasó después y una pregunta fácil de contestar en comentarios.

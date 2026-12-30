@@ -6,7 +6,7 @@ import { buscarFotos, mini } from './fotos.js';
 import { ESTILOS, dibuja, carga } from './portada.js';
 import { pedido, lee, escribe } from './ia.js';
 const TIPOS = ['Gancho','Entrada','Contexto','Nudo','Giro','Pop','Cierre'];
-const META = { gran:[60,100], chiclito:[20,40], revento:[60,120] };
+const META = { gran:[105,150], chiclito:[55,80], revento:[105,150] };
 const q = encodeURIComponent, buscado = {}; let cache, propia = {}, ocupado = null;
 const texto = v => v.bloques.map(b => b.x).join('\n\n');
 const vacio = v => v.bloques.reduce((n, b) => n + palabras(b.x), 0) < 60;
@@ -67,7 +67,7 @@ portada: v => `
 publicar: v => `
   <div class="g"><h2>Publicar</h2><label class="l">Texto del post<textarea data-m="caption" rows="3">${h(v.caption)}</textarea></label><label class="l">Hashtags<input data-m="tags" value="${h(v.tags)}"></label>
   <div class="fila"><button class="b" data-a="copia-post">Copiar texto y hashtags</button><button class="b c" data-a="copia-fijado">Copiar comentario para fijar</button></div></div>
-  <div><h3>Antes de apretar publicar</h3>${['El nombre de la persona se escucha y se lee en los primeros 15 segundos','Dura más de 60 segundos (o es un Chiclito a propósito)','Subtítulos revisados, nombres bien escritos','Portada elegida','Si es publicidad, está marcada como publicidad','Subido también a Instagram como reel, sin la marca de agua de TikTok'].map((x, i) => `<label class="ch"><input type="checkbox" data-c="p${i}" ${v.conf['p' + i] ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div>
+  <div><h3>Antes de apretar publicar</h3>${['El nombre de la persona se escucha y se lee en los primeros 15 segundos','Dura cerca de dos minutos (o de uno, si es un Chiclito)','Subtítulos revisados, nombres bien escritos','Portada elegida','Si es publicidad, está marcada como publicidad','Subido también a Instagram como reel, sin la marca de agua de TikTok'].map((x, i) => `<label class="ch"><input type="checkbox" data-c="p${i}" ${v.conf['p' + i] ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div>
   <div class="caja"><h3>¿Cómo le fue? Anótalo a las 48 horas</h3><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">${[['vistas','Vistas'],['visto','% promedio visto'],['guard','Guardados'],['comp','Compartidos'],['com','Comentarios'],['seg','Seguidores nuevos']].map(([k, n]) => `<label class="l">${n}<input type="number" min="0" inputmode="decimal" data-m="num.${k}" value="${h(v.num[k] ?? '')}"></label>`).join('')}</div><div id="dx">${dx(v)}</div></div>` };
 const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 0)}`;
 export function dx(v) {

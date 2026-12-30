@@ -35,3 +35,9 @@ python3 -m http.server 8000
 ```
 
 No hay nada que compilar. Las letras tienen licencia OFL (en `fonts/`).
+
+## Reventó de cada semana
+
+`data/semana.json` guarda los guiones que llegan después. La plataforma los carga sola en los videos de Reventó que siguen con espacios por completar; no toca los que ya editaste.
+
+Para agregar uno: escribe el guion en un JSON con la forma de los de `js/guiones.js` (id `r-2` a `r-7`) y corre `node scripts/semana.mjs guion.json`. Revisa largo, estructura y fuentes, y le pone fotos con licencia libre. `node scripts/semana.mjs --fotos "nombre"` muestra las fotos que hay.

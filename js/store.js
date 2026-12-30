@@ -12,22 +12,35 @@ export const deGuion = (id, extra = {}) => { const g = GUIONES.find(g => g.id ==
 // [fecha, id, fija]: los de Viña no se mueven porque dependen del festival
 const FECHAS = [['2027-01-04','betty'],['2027-01-06','titanic'],['2027-01-08','floricienta'],['2027-01-11','r-1'],['2027-01-13','shakira'],['2027-01-15','quico'],['2027-01-20','friends'],['2027-01-22','pascal'],['2027-01-27','monlaferte'],['2027-01-29','selena'],['2027-02-03','harrypotter'],['2027-02-05','britneyjustin'],['2027-02-10','piscinazo',1],['2027-02-12','monstruo',1],['2027-02-17','reik',1],['2027-02-19','pausini',1],['2027-02-24','laley',1],['2027-02-26','jihyo',1],['2027-02-27','arjona',1]];
 const LUNES = ['2027-01-18','2027-01-25','2027-02-01','2027-02-08','2027-02-15','2027-02-22'];
-const semilla = () => ({ v: 3, inicio: '2027-01-04', usuario: 'javicopucha', nombre: 'Javi', checks: {}, videos: [
+const semilla = () => ({ v: 4, inicio: '2027-01-04', usuario: 'javicopucha', nombre: 'Javi', checks: {}, videos: [
   ...FECHAS.map(([f, id, fijo]) => deGuion(id, { fecha: f, fijo: !!fijo })),
   ...LUNES.map((f, n) => nuevo(REVENTO, { id: 'r-' + (n + 2), fecha: f, titulo: `Reventó: semana del ${+f.slice(8)} de ${f[6] === '1' ? 'enero' : 'febrero'}` }))] });
 // Huella de los guiones de la primera versión: si el texto guardado calza, nadie lo tocó y se puede cambiar por el nuevo.
 const V1 = {"betty":"dkkqj7","floricienta":"176295r","quico":"eonfru","pascal":"1se25nq","selena":"ttu9x6","pausini":"8lgae8","laley":"ivkixi","jihyo":"1dudmcz","arjona":"qy2ufx","titanic":"1pnx7h7","shakira":"18outzd","friends":"17o9dr9","monlaferte":"1qi1dbi","r-1":"11n760b"};
+// Lo mismo para la versión corta (v3). «r» es la plantilla de Reventó.
+const V3 = {"betty":"acqxwo","floricienta":"bbunvh","quico":"p9xd9c","pascal":"11b0yp1","selena":"16rpzvh","britneyjustin":"3jbdm7","monstruo":"maf5xq","pausini":"mukgmy","laley":"fujq8c","jihyo":"1yfng3r","arjona":"qaz4yo","titanic":"127t73f","shakira":"1e86qft","friends":"540liy","monlaferte":"1g3dzim","harrypotter":"1wmnbm","piscinazo":"lvt0m5","reik":"1sdk8f9","r-1":"hxu780","r":"11n760b"};
 const huella = v => { let n = 5381; for (const c of v.bloques.map(b => b.x).join('|')) n = (n * 33 ^ c.codePointAt(0)) >>> 0; return n.toString(36); };
 const renueva = (v, g) => ({ ...copia(g), fecha: v.fecha, fijo: v.fijo, link: v.link, num: v.num, conf: {}, hecho: { ...LISTO(g), ...v.hecho } });
+// Pasa un guion corto a su versión larga solo si nadie lo editó, no está grabado ni publicado y no tiene fotos propias. Respeta portada, título y texto del post.
+function alarga(v) {
+  const r = /^r-[2-9]$/.test(v.id), g = r ? REVENTO : GUIONES.find(g => g.id === v.id);
+  const suya = v.bloques.some(b => b.img && !b.img.g?.startsWith(`fotos/${v.id}-`));
+  if (!g || v.hecho.publicar || v.hecho.grabar || suya || huella({ bloques: v.bloques.map(b => ({ x: saluda(b.x, 'javicopucha') })) }) !== V3[r ? 'r' : v.id]) return v;
+  if (r) return { ...v, bloques: copia(g.bloques) };
+  const n = renueva(v, g), i = n.bloques.findIndex(b => b.img?.g === v.bloques[v.fondo]?.img?.g);
+  for (const k of ['titulo', 'portada', 'caption', 'tags', 'estilo', 'zoom', 'alto']) if (v[k] !== undefined) n[k] = v[k];
+  return { ...n, fondo: v.fondo != null && i >= 0 ? i : g.fondo };
+}
 function alDia(e) {
-  if (e.v >= 3) return e;
+  if (e.v >= 4) return e;
+  if (e.v >= 3) { e = { ...e, v: 4, videos: e.videos.map(alarga) }; for (const v of e.videos) if (!v.hecho.publicar) for (const b of v.bloques) b.x = saluda(b.x, e.usuario); return e; }
   if (!(e.v >= 2)) e.videos = e.videos.map(v => {
     const g = GUIONES.find(g => g.id === v.id || 'i-' + g.id === v.id), vacio = v.id.startsWith('i-') && v.bloques.slice(2).every(b => !b.x.trim());
     return g && !v.hecho.publicar && (vacio || huella(v) === V1[v.id]) ? renueva(v, g) : { datos: [], ojo: [], ...v };
   });
   // v3: el nombre definitivo es @javicopucha
   for (const v of e.videos) if (!v.hecho.publicar) for (const b of v.bloques) b.x = saluda(b.x, 'javicopucha');
-  return { ...e, v: 3, usuario: 'javicopucha', nombre: e.nombre || 'Javi' };
+  return alDia({ ...e, v: 3, usuario: 'javicopucha', nombre: e.nombre || 'Javi' });
 }
 let S; try { S = JSON.parse(localStorage.getItem(K)); } catch {}
 S = S?.videos ? alDia(S) : semilla();
