@@ -45,7 +45,7 @@ guion: v => `
   <div class="fila" style="padding-top:16px;border-top:1.5px solid var(--linea)"><button class="b c" data-a="mas-bloque">Agregar bloque</button><button class="b c" data-a="copia-guion">Copiar guion</button></div></div>`,
 fotos: v => `
   <div class="g"><h2>Una foto por bloque</h2><p>El perfil que estudiamos cambia de foto cada 10 a 19 segundos. ${v.bloques.every(b => b.img) ? 'Ya están elegidas, todas con licencia libre. Si alguna no te gusta, toca otra.' : 'Aquí aparecen fotos con licencia libre; toca la que quieras usar.'}</p>
-  <div class="fila"><button class="b" data-a="todas-fotos">Buscar para todos</button><button class="b c" data-a="baja-fotos">Descargar elegidas</button><button class="b c" data-a="creditos">Copiar créditos</button></div></div>
+  <div class="fila">${v.bloques.every(b => b.img) ? `<button class="b" data-a="baja-fotos">Descargar elegidas</button><button class="b c" data-a="creditos">Copiar créditos</button><button class="b c" data-a="todas-fotos">Buscar otras</button>` : `<button class="b" data-a="todas-fotos">Buscar para todos</button><button class="b c" data-a="baja-fotos">Descargar elegidas</button><button class="b c" data-a="creditos">Copiar créditos</button>`}</div></div>
   <div>${v.bloques.map((b, i) => `<div class="toma"><p><span class="pil">${h(b.t)}</span> ${h(b.x.slice(0, 120))}${b.x.length > 120 ? '…' : ''}</p>
   <form class="fila" data-f="foto" data-i="${i}"><input class="crece" name="q" data-m="bloques.${i}.f" value="${h(b.f)}" placeholder="Nombre de la persona o lugar" aria-label="Buscar foto para el bloque ${i + 1}"><button class="b c">Buscar</button></form>
   <div class="fotos" id="fotos-${i}">${rejilla(v, i)}</div>

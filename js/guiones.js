@@ -259,7 +259,7 @@ const L = [
 { id:'piscinazo', serie:'chiclito', titulo:'El piscinazo lo inventó Natalia Oreiro', portada:['EL PISCINAZO','lo inventó ella'],
   otros:['¿Quién fue la primera reina de Viña que se tiró a la piscina? Pista: no es chilena.'],
   bloques:[
-  B('Gancho','¿Sabes por qué las reinas de Viña se tiran a la piscina con la corona puesta? Por culpa de Natalia Oreiro.','Natalia Oreiro'),
+  B('Gancho','¿Sabes por qué las reinas de Viña siempre terminan en la piscina? Por culpa de Natalia Oreiro.','Natalia Oreiro'),
   B('Contexto','Antes, la reina posaba para las fotos y listo. Hasta el 25 de febrero de 2001. Le ponen la corona, da la vuelta, anuncia que va a saltar… y piquero.','hotel swimming pool'),
   B('Giro','Quedó tal escoba, que el notero del matinal, el Chavito, también terminó en el agua. Y desde ese día es casi obligación.','Viña del Mar'),
   B('Nudo','A Tonka Tomicic le tocó y se le llenó la piscina de niños justo en su salto. El año pasado ella dijo que fue una maniobra de otro canal para opacarla.','Tonka Tomicic'),
