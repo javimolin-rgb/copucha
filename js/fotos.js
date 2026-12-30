@@ -8,7 +8,7 @@ async function commons(q, headers) {
     return { m: i.thumburl, g: i.width > 2000 ? i.thumburl.replace(/\/\d+px-/, '/1280px-') : i.url, p: i.descriptionurl, a: txt(m.Artist?.value).slice(0, 70) || 'Autor en la página', l: txt(m.LicenseShortName?.value) || 'Ver licencia', t: p.title.replace(/^File:|\.\w+$/g, '') }; });
 }
 async function openverse(q, headers) {
-  const r = await fetch('https://api.openverse.org/v1/images/?' + new URLSearchParams({ q, page_size: 20 }), { headers }); if (!r.ok) throw new Error('Openverse ' + r.status);
+  const r = await fetch('https://api.openverse.org/v1/images/?' + new URLSearchParams({ q, page_size: 20, license_type: 'commercial,modification' }), { headers }); if (!r.ok) throw new Error('Openverse ' + r.status);
   return ((await r.json()).results || []).map(i => ({ m: i.thumbnail, g: i.url, p: i.foreign_landing_url, a: i.creator || 'Autor en la página', l: `CC ${(i.license || '').toUpperCase()} ${i.license_version || ''}`.trim(), t: i.title || q }));
 }
 // Las miniaturas de Openverse tienen límite de uso; las de Flickr y Wikimedia no pasan por ahí.
@@ -22,5 +22,5 @@ export async function buscarFotos(q, headers) {
   const r = await Promise.allSettled([commons(q, headers), openverse(q, headers)]);
   const ok = r.filter(x => x.status === 'fulfilled').flatMap(x => x.value);
   if (!ok.length && r.some(x => x.status === 'rejected')) throw new Error(r.filter(x => x.status === 'rejected').map(x => x.reason.message).join(' y '));
-  const v = new Set(); return ok.filter(f => /^https:/.test(f.g || '') && /^https:/.test(f.m || '') && !v.has(f.p) && v.add(f.p)).map(f => ({ ...f, m: mini(f) }));
+  const v = new Set(); const sin = u => (u || '').replace(/\?utm_.*$/, ''); return ok.map(f => ({ ...f, g: sin(f.g), m: sin(f.m) })).filter(f => /^https:/.test(f.g || '') && /^https:/.test(f.m || '') && !v.has(f.p) && v.add(f.p)).map(f => ({ ...f, m: mini(f) }));
 }

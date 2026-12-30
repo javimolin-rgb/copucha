@@ -1,5 +1,5 @@
 export const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
-export const url = u => /^https?:\/\//.test(u || '') ? h(u) : '#';
+export const url = u => /^(https?:\/\/|fotos\/[\w./-]+$)/.test(u || '') ? h(u) : '#';
 export const $ = (s, e = document) => e.querySelector(s);
 export const num = n => n >= 1e6 ? (n / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' M' : n >= 1e4 ? Math.round(n / 1e3).toLocaleString('es-CL') + ' mil' : Number(n).toLocaleString('es-CL');
 const D = ['dom','lun','mar','mié','jue','vie','sáb'], M = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];

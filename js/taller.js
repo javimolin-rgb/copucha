@@ -1,6 +1,6 @@
 import { h, url, $, num, fecha, aviso, copia, baja, datos } from './util.js';
 import { video, avance, guarda, PASOS, SERIES, segundos, palabras, clave, estado, original, restaura } from './store.js';
-import { quien } from './nombres.js';
+import { ELEGIDAS } from './elegidas.js';
 import { copu, pop } from './copu.js';
 import { buscarFotos, mini } from './fotos.js';
 import { ESTILOS, dibuja, carga } from './portada.js';
@@ -48,7 +48,7 @@ fotos: v => `
   <div class="fila"><button class="b" data-a="todas-fotos">Buscar para todos</button><button class="b c" data-a="baja-fotos">Descargar elegidas</button><button class="b c" data-a="creditos">Copiar créditos</button></div></div>
   <div>${v.bloques.map((b, i) => `<div class="toma"><p><span class="pil">${h(b.t)}</span> ${h(b.x.slice(0, 120))}${b.x.length > 120 ? '…' : ''}</p>
   <form class="fila" data-f="foto" data-i="${i}"><input class="crece" name="q" data-m="bloques.${i}.f" value="${h(b.f)}" placeholder="Nombre de la persona o lugar" aria-label="Buscar foto para el bloque ${i + 1}"><button class="b c">Buscar</button></form>
-  <div class="fotos" id="fotos-${i}">${rejilla(b, i)}</div>
+  <div class="fotos" id="fotos-${i}">${rejilla(v, i)}</div>
   <div class="enl"><span class="s">¿No está? Busca en</span>${[['Google Imágenes', 'https://www.google.com/search?tbm=isch&q='], ['Pinterest', 'https://www.pinterest.com/search/pins/?q='], ['YouTube, capturas', 'https://www.youtube.com/results?search_query=']].map(([n, u]) => `<a target="_blank" rel="noopener" href="${u}${q(b.f || v.titulo)}">${n}</a>`).join('')}</div></div>`).join('')}</div>
   <p class="s">Las fotos de prensa y las capturas tienen dueño. Úsalas poco, solo para comentar la noticia, y sácalas si te lo piden. Las de esta grilla puedes usarlas dando el crédito.</p>`,
 grabar: v => { let t = 0; return `
@@ -79,10 +79,12 @@ export function dx(v) {
   if (med && n.vistas > med * 2.5) r.push(`<b>Esto va muy por sobre tu normal</b> (${num(med)}). Haz la parte 2 en menos de 24 horas y respóndela desde un comentario.`);
   return `<p>${r.join('</p><p>') || 'Dentro de lo normal. Sigue con el calendario y compara cuando tengas diez videos.'}</p>`;
 }
-const rejilla = (b, i) => { const l = buscado[b.f] || cache?.[b.f] || (b.img ? [b.img] : []); return (b.img && !l.some(f => f.g === b.img.g) ? [b.img, ...l] : l).map((f, k) => `<button data-a="elige" data-i="${i}" data-g="${h(f.g)}" class="${b.img?.g === f.g ? 'sel' : ''}" title="${h(f.t)}, ${h(f.a)}, ${h(f.l)}"><img src="${url(mini(f))}" data-g="${h(f.g)}" alt="${h(f.t)}" loading="lazy" referrerpolicy="no-referrer"></button>`).join(''); };
+// Primero la elegida, después la que venía con el guion, y luego lo que trajo el buscador.
+const opciones = (v, i) => { const b = v.bloques[i], l = [b.img, ELEGIDAS[v.id]?.f[i], ...(buscado[b.f] || cache?.[b.f] || [])].filter(Boolean); return l.filter((f, k) => l.findIndex(o => o.p === f.p) === k); };
+const rejilla = (v, i) => opciones(v, i).map(f => `<button data-a="elige" data-i="${i}" data-g="${h(f.g)}" class="${v.bloques[i].img?.g === f.g ? 'sel' : ''}" title="${h(f.t)}, ${h(f.a)}, ${h(f.l)}"><img src="${url(mini(f))}" data-g="${h(f.g)}" alt="${h(f.t)}" loading="lazy" referrerpolicy="no-referrer"></button>`).join('');
 async function busca(v, i) {
   const b = v.bloques[i], c = $('#fotos-' + i); if (!b.f) return; c.innerHTML = '<p class="s" style="grid-column:1/-1">Buscando…</p>';
-  try { buscado[b.f] ||= await buscarFotos(b.f); if (c.isConnected) c.innerHTML = rejilla(b, i) || '<p class="s" style="grid-column:1/-1">No hay fotos libres con ese nombre. Prueba solo con el nombre, en inglés, o usa los links de abajo.</p>'; return true; }
+  try { buscado[b.f] ||= await buscarFotos(b.f); if (c.isConnected) c.innerHTML = rejilla(v, i) || '<p class="s" style="grid-column:1/-1">No hay fotos libres con ese nombre. Prueba solo con el nombre, en inglés, o usa los links de abajo.</p>'; return true; }
   catch (e) { if (c.isConnected) c.innerHTML = `<p class="s" style="grid-column:1/-1">El buscador de fotos no respondió (${h(e.message)}). Espera un minuto y repite, o usa los links de abajo.</p>`; }
 }
 async function pinta(v) {
@@ -99,7 +101,7 @@ function mide(v) {
 }
 export async function monta(v, paso) {
   if (paso === 'guion') mide(v); if (paso === 'portada') pinta(v);
-  if (paso === 'fotos' && !cache) { cache = await datos('fotos') || {}; v.bloques.forEach((b, i) => { const c = $('#fotos-' + i); if (c) c.innerHTML = rejilla(b, i); }); }
+  if (paso === 'fotos' && !cache) { cache = await datos('fotos') || {}; v.bloques.forEach((b, i) => { const c = $('#fotos-' + i); if (c) c.innerHTML = rejilla(v, i); }); }
 }
 export function cambia(v, m) { if (m.startsWith('bloques') || m === 'serie') mide(v); if (/^(portada|zoom|alto|serie)/.test(m)) pinta(v); if (m.startsWith('num')) $('#dx').innerHTML = dx(v); }
 const aplica = (v, r) => { Object.assign(v, { ...r, titulo: r.titulo || v.titulo, portada: r.portada[0] ? r.portada : v.portada, datos: r.datos || [], ojo: r.ojo || [], conf: {}, hecho: {}, fondo: undefined }); guarda(); };
@@ -115,7 +117,7 @@ export const acciones = {
   'copia-guion': v => copia(texto(v), 'Guion copiado'),
   'copia-post': v => copia(`${v.caption}\n\n${v.tags}`, 'Texto copiado'),
   'copia-fijado': v => copia(`${(v.bloques.at(-1)?.x.match(/¿[^?]+\?/g) || ['¿De quién hago la próxima copucha?']).at(-1)} Los leo a todos 🫧`, 'Comentario copiado'),
-  elige(v, d) { const b = v.bloques[d.i], l = [...(buscado[b.f] || []), ...(cache?.[b.f] || []), ...(b.img ? [b.img] : [])], f = l.find(x => x.g === d.g); b.img = b.img?.g === f.g ? null : f; guarda(); $('#fotos-' + d.i).innerHTML = rejilla(b, d.i); },
+  elige(v, d) { const b = v.bloques[d.i], f = opciones(v, d.i).find(x => x.g === d.g); if (!f) return; b.img = b.img?.g === f.g ? null : f; guarda(); $('#fotos-' + d.i).innerHTML = rejilla(v, d.i); },
   async 'todas-fotos'(v, d, ir, el) { el.disabled = true; for (let i = 0; i < v.bloques.length && el.isConnected; i++) { const b = v.bloques[i]; if (!b.f || buscado[b.f] || cache?.[b.f]?.length) continue; $('#fotos-' + i)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); await busca(v, i); await new Promise(r => setTimeout(r, 2500)); } el.disabled = false; aviso('Listo. Elige una foto por bloque.'); },
   async 'baja-fotos'(v) { const l = v.bloques.map((b, i) => [b.img, i]).filter(x => x[0]); if (!l.length) return aviso('Primero elige al menos una foto.'); aviso(`Descargando ${l.length} fotos…`); let mal = 0; for (const [f, i] of l) { try { const r = await fetch(f.g); if (!r.ok) throw 0; const b = await r.blob(); baja(b, `${String(i + 1).padStart(2, 0)}-${nombre(v)}.${(b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`); await new Promise(r => setTimeout(r, 400)); } catch { mal++; open(f.g, '_blank', 'noopener'); } } aviso(mal ? `${mal} se abrieron en otra pestaña: guárdalas desde ahí.` : 'Fotos descargadas en orden.'); },
   creditos(v) { const l = v.bloques.map(b => b.img).filter(Boolean); if (!l.length) return aviso('Primero elige al menos una foto.'); copia('Fotos: ' + [...new Set(l.map(f => `${f.a} (${f.l})`))].join(', '), 'Créditos copiados. Pégalos al final del texto o en un comentario.'); },

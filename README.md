@@ -15,7 +15,7 @@ Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. 
 
 ## Los guiones
 
-Están en `js/guiones.js`. Cada uno trae `datos` (lo comprobado, con su fuente) y `ojo` (dónde no coinciden las fuentes y cómo decirlo). Las fotos y portadas elegidas están en `js/elegidas.js`.
+Están en `js/guiones.js`. Cada uno trae `datos` (lo comprobado, con su fuente) y `ojo` (dónde no coinciden las fuentes y cómo decirlo). Las fotos y portadas elegidas están en `js/elegidas.js`, con autor, licencia y link al original, y los archivos en `fotos/`. Son de Wikimedia Commons y Flickr, todas con licencias que permiten uso comercial dando el crédito.
 
 El resumen de los lunes se escribe con noticias de esa semana. Si `data/semana.json` trae una lista de guiones con los mismos campos y el `id` del lunes (`r-2`, `r-3`…), la plataforma lo carga sola en el calendario.
 
