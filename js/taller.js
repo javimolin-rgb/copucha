@@ -62,7 +62,7 @@ portada: v => `
   <div class="chips" role="group" aria-label="Color">${Object.entries(ESTILOS).map(([k, n]) => `<button data-a="estilo" data-i="${k}" aria-pressed="${(v.estilo || 'rosa') === k}">${n}</button>`).join('')}</div>
   <label class="l">Subir una foto<input type="file" accept="image/*" id="propia"></label>
   ${v.bloques.some(b => b.img) ? `<div class="fotos">${v.bloques.map((b, i) => b.img ? `<button data-a="fondo" data-i="${i}" class="${v.fondo === i ? 'sel' : ''}" aria-label="Usar esta foto"><img src="${url(mini(b.img))}" alt="" loading="lazy"></button>` : '').join('')}</div>` : ''}
-  <label class="l">Tamaño de la foto<input type="range" min="1" max="2.5" step=".05" data-m="zoom" value="${v.zoom || 1}"></label><label class="l">Altura de la foto<input type="range" min="0" max="1" step=".05" data-m="alto" value="${v.alto || 0}"></label>
+  <label class="l">Tamaño de la foto<input type="range" min="1" max="2.5" step=".05" data-m="zoom" value="${v.zoom || 1}"></label><label class="l">Altura de la foto<input type="range" min="0" max="1" step=".05" data-m="alto" value="${v.alto ?? .3}"></label>
   <div><button class="b" data-a="baja-portada">Descargar portada</button></div></div></div>`,
 publicar: v => `
   <div class="g"><h2>Publicar</h2><label class="l">Texto del post<textarea data-m="caption" rows="3">${h(v.caption)}</textarea></label><label class="l">Hashtags<input data-m="tags" value="${h(v.tags)}"></label>
@@ -90,7 +90,7 @@ async function busca(v, i) {
 async function pinta(v) {
   const c = $('#port'); if (!c) return; let foto = propia[v.id], b = v.bloques[v.fondo]?.img;
   if (!foto && b) try { foto = await carga(b.g); } catch { try { foto = await carga(mini(b)); } catch { aviso('Esa foto no se deja usar en la portada. Descárgala y súbela tú.'); } }
-  if (c.isConnected) await dibuja(c, { l1: v.portada[0], l2: v.portada[1], serie: SERIES[v.serie].toLowerCase(), estilo: v.estilo, foto, zoom: +v.zoom || 1, y: +v.alto || 0 });
+  if (c.isConnected) await dibuja(c, { l1: v.portada[0], l2: v.portada[1], serie: SERIES[v.serie].toLowerCase(), estilo: v.estilo, foto, zoom: +v.zoom || 1, y: +(v.alto ?? .3) });
 }
 function mide(v) {
   const m = $('#medida'); if (!m) return; const s = segundos(v), [a, z] = META[v.serie], t = texto(v), g = v.bloques[0]?.x || '', max = z * 1.4;

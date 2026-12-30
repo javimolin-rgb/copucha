@@ -3,11 +3,11 @@ const C = { rosa:['#FFA6D2','#3B0614','#C4102B'], cereza:['#C4102B','#FFFFFF','#
 export const ESTILOS = { rosa:'Chicle', cereza:'Cereza', menta:'Menta', vino:'Noche' };
 export const carga = src => new Promise((ok, no) => { const i = new Image(); if (/^http/.test(src)) i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('No se pudo cargar esa foto')); i.src = src; });
 function globo(x, X, Y, R, c) { x.fillStyle = c; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = R * .13; x.lineCap = 'round'; x.beginPath(); x.arc(X, Y, R * .72, 3.45, 4.5); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(X - R * .69, Y + R * .06, R * .075, 0, 7); x.fill(); }
-export async function dibuja(cv, { l1, l2, serie, estilo = 'rosa', foto, zoom = 1, y = 0 }) {
+export async function dibuja(cv, { l1, l2, serie, estilo = 'rosa', foto, zoom = 1, y = .3 }) {
   await document.fonts.load('80px Bagel'); const x = cv.getContext('2d'), [bg, tx, gl] = C[estilo] || C.rosa; cv.width = 1080; cv.height = 1920;
   x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
   const alto = 1130;
-  if (foto) { const e = Math.max(1080 / foto.width, alto / foto.height) * zoom, w = foto.width * e, h = foto.height * e; x.save(); x.beginPath(); x.rect(0, 0, 1080, alto); x.clip(); x.drawImage(foto, (1080 - w) / 2, (alto - h) * (.3 + y * .7), w, h); x.restore(); }
+  if (foto) { const e = Math.max(1080 / foto.width, alto / foto.height) * zoom, w = foto.width * e, h = foto.height * e; x.save(); x.beginPath(); x.rect(0, 0, 1080, alto); x.clip(); x.drawImage(foto, (1080 - w) / 2, (alto - h) * y, w, h); x.restore(); }
   else globo(x, 540, 640, 400, gl);
   x.fillStyle = bg; x.beginPath(); x.ellipse(540, 1330, 900, 330, 0, 0, 7); x.fill(); x.fillRect(0, 1330, 1080, 600);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
