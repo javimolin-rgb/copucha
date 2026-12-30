@@ -42,10 +42,14 @@ console.log('radar', radar.noticias.length, radar.tendencias.length, radar.wikip
 if (!process.argv.includes('--sin-fotos')) {
   const fotos = await lee('data/fotos.json'); let fallas = 0;
   const pedidas = [...new Set(GUIONES.flatMap(g => g.bloques.map(b => b.f)).filter(Boolean))];
+  const fin = Date.now() + 13 * 60e3; // lo que no alcance hoy queda para mañana
   for (const q of pedidas) {
-    if (fotos[q]?.length || fallas > 4) continue;
-    try { fotos[q] = (await buscarFotos(q, UA)).slice(0, 12); fallas = 0; } catch (e) { fallas++; console.warn(q, e.message); }
-    await espera(2500);
+    if (fotos[q]?.length) continue;
+    while (Date.now() < fin && fallas < 6) {
+      try { fotos[q] = (await buscarFotos(q, UA)).slice(0, 12); fallas = 0; break; } catch (e) { fallas++; console.warn(q, e.message); await espera(65e3); }
+    }
+    await espera(4500);
+    if (Date.now() > fin || fallas > 5) break;
   }
   await writeFile('data/fotos.json', JSON.stringify(fotos));
   console.log('fotos', Object.values(fotos).filter(f => f.length).length, 'de', pedidas.length);
