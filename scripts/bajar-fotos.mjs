@@ -10,8 +10,10 @@ async function baja(archivo, urls) {
 }
 mkdirSync('fotos/m', { recursive: true });
 const fin = Date.now() + 14 * 60e3; let n = 0, faltan = 0;
-for (const f of Object.values(ELEGIDAS).flatMap(e => e.f)) for (const [a, w] of [[f.g, [960, 500]], [f.m, [330]]]) {
+// Primero todas las grandes; las miniaturas pueden esperar.
+const fotos = Object.values(ELEGIDAS).flatMap(e => e.f);
+for (const [a, u, w] of [...fotos.map(f => [f.g, f.o, [960, 500]]), ...fotos.map(f => [f.m, f.o, [330]])]) {
   if (existsSync(a)) continue; if (Date.now() > fin) { faltan++; continue; }
-  await baja(a, versiones(f.o, w)) ? n++ : faltan++; await espera(500);
+  await baja(a, versiones(u, w)) ? n++ : faltan++; await espera(500);
 }
 console.log('guardadas', n, 'faltan', faltan);
