@@ -6,7 +6,7 @@ import { buscarFotos, mini } from './fotos.js';
 import { ESTILOS, dibuja, carga } from './portada.js';
 import { pedido, lee, escribe } from './ia.js';
 const TIPOS = ['Gancho','Entrada','Contexto','Nudo','Giro','Pop','Cierre'];
-const META = { gran:[60,100], chiclito:[20,40], revento:[75,120] };
+const META = { gran:[60,100], chiclito:[20,40], revento:[60,120] };
 const q = encodeURIComponent, buscado = {}; let cache, propia = {}, ocupado = null;
 const texto = v => v.bloques.map(b => b.x).join('\n\n');
 const vacio = v => v.bloques.reduce((n, b) => n + palabras(b.x), 0) < 60;
@@ -32,12 +32,12 @@ historia: v => `
   <div class="g"><h3>Fuentes</h3>${v.fuentes.length ? `<ul class="g" style="gap:6px">${v.fuentes.map((f, i) => `<li class="fila"><a class="crece" href="${url(f[1])}" target="_blank" rel="noopener">${h(f[0])}</a><button class="x" data-a="quita-fuente" data-i="${i}" aria-label="Quitar fuente">×</button></li>`).join('')}</ul>` : '<p class="s">Todavía no hay fuentes.</p>'}
   <form class="fila" data-f="fuente"><input class="crece" name="u" type="url" required placeholder="Pega el link de una nota o entrevista" aria-label="Link de la fuente"><button class="b c">Agregar</button></form>
   <div class="enl">Investigar en: ${[['Google Noticias','https://news.google.com/search?hl=es-419&gl=CL&q='],['Wikipedia','https://es.wikipedia.org/w/index.php?search='],['YouTube, entrevistas','https://www.youtube.com/results?search_query=entrevista+'],['TikTok, qué ya se contó','https://www.tiktok.com/search?q=']].map(([n, u]) => `<a target="_blank" rel="noopener" href="${u}${q(v.titulo)}">${n}</a>`).join('')}</div></div>
-  <div class="caja" id="ia"><h3>${vacio(v) ? 'Que Claude investigue y lo escriba' : 'Reescribir con Claude'}</h3>
+  <details class="caja" id="ia" ${v.datos?.length ? '' : 'open'}><summary><h3>${vacio(v) ? 'Que Claude investigue y lo escriba' : 'Reescribir con Claude'}</h3></summary>
   <p>Busca fuentes en la web y arma ganchos, guion por bloques, qué foto va en cada uno y el texto del post. ${vacio(v) ? '' : 'Reemplaza el guion que tienes ahora.'}</p>
   <label class="l">Qué quieres contar (opcional)<textarea data-m="pista" rows="2" placeholder="El ángulo, la pelea, el dato que te llamó la atención">${h(v.pista || '')}</textarea></label>
   <div class="fila"><button class="b" data-a="ia" ${ocupado ? 'disabled' : ''}>${ocupado === v.id ? 'Trabajando…' : 'Escribir ahora'}</button><button class="b t" data-a="ia-copia">Usar mi Claude sin clave</button></div>
   <p class="s" id="ia-estado">${clave.get() ? 'Usa tu clave de la API de Claude. Se cobra a tu cuenta.' : '«Escribir ahora» necesita una clave de la API. «Usar mi Claude sin clave» copia el pedido para que lo pegues en claude.ai.'}</p>
-  <div id="pega" class="g" hidden><label class="l">Pega aquí la respuesta de Claude<textarea id="respuesta" rows="4"></textarea></label><div><button class="b" data-a="ia-pega">Armar el video</button></div></div></div>`,
+  <div id="pega" class="g" hidden><label class="l">Pega aquí la respuesta de Claude<textarea id="respuesta" rows="4"></textarea></label><div><button class="b" data-a="ia-pega">Armar el video</button></div></div></details>`,
 guion: v => `
   <div class="g"><h2>El guion</h2><div id="medida"></div>${original(v) ? '<div><button class="b c" data-a="restaura">Volver al guion original</button></div>' : ''}</div>
   ${v.otros.length ? `<div class="g" style="gap:4px"><h3>Otros ganchos para este video</h3>${v.otros.map((o, i) => `<div class="fila" style="padding:8px 0"><p class="crece">${h(o)}</p><button class="b c" data-a="gancho" data-i="${i}">Usar este</button></div>`).join('')}</div>` : ''}

@@ -127,3 +127,4 @@ main{margin:0;padding-bottom:76px}#aviso{bottom:86px}
 .datos{display:grid}.datos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:11px 0;border-top:1.5px solid var(--linea)}.datos li a{font-size:15px;white-space:nowrap}
 .nombres{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 24px}.nombres li{display:grid;gap:2px}.nombres b{overflow-wrap:anywhere}
 @media(max-width:700px){.datos li{grid-template-columns:minmax(0,1fr)}}
+summary{cursor:pointer}summary h3{display:inline}details.caja:not([open]){padding-block:16px}details.caja>*+*{margin-top:14px}
