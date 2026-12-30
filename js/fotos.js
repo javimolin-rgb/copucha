@@ -10,9 +10,16 @@ async function openverse(q, headers) {
   const r = await fetch('https://api.openverse.org/v1/images/?' + new URLSearchParams({ q, page_size: 20 }), { headers }); if (!r.ok) throw new Error('Openverse ' + r.status);
   return ((await r.json()).results || []).map(i => ({ m: i.thumbnail, g: i.url, p: i.foreign_landing_url, a: i.creator || 'Autor en la página', l: `CC ${(i.license || '').toUpperCase()} ${i.license_version || ''}`.trim(), t: i.title || q }));
 }
+// Las miniaturas de Openverse tienen límite de uso; las de Flickr y Wikimedia no pasan por ahí.
+export const mini = f => {
+  if (!f.m.includes('api.openverse.org')) return f.m;
+  if (/staticflickr\.com/.test(f.g)) return f.g.replace(/(_[a-z])?\.(jpg|png)$/, '_n.jpg');
+  const w = f.g.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/(\w\/\w\w\/([^/]+\.(?:jpe?g|png)))$/i);
+  return w ? `${w[1]}/thumb/${w[2]}/330px-${w[3]}` : f.m;
+};
 export async function buscarFotos(q, headers) {
   const r = await Promise.allSettled([commons(q, headers), openverse(q, headers)]);
   const ok = r.filter(x => x.status === 'fulfilled').flatMap(x => x.value);
   if (!ok.length && r.some(x => x.status === 'rejected')) throw new Error(r.filter(x => x.status === 'rejected').map(x => x.reason.message).join(' y '));
-  const v = new Set(); return ok.filter(f => /^https:/.test(f.g || '') && /^https:/.test(f.m || '') && !v.has(f.p) && v.add(f.p));
+  const v = new Set(); return ok.filter(f => /^https:/.test(f.g || '') && /^https:/.test(f.m || '') && !v.has(f.p) && v.add(f.p)).map(f => ({ ...f, m: mini(f) }));
 }

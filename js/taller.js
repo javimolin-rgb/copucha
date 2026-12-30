@@ -1,7 +1,7 @@
 import { h, url, $, num, fecha, aviso, copia, baja, datos } from './util.js';
 import { video, avance, guarda, PASOS, SERIES, segundos, palabras, clave, estado } from './store.js';
 import { copu, pop } from './copu.js';
-import { buscarFotos } from './fotos.js';
+import { buscarFotos, mini } from './fotos.js';
 import { ESTILOS, dibuja, carga } from './portada.js';
 import { pedido, lee, escribe } from './ia.js';
 const TIPOS = ['Gancho','Entrada','Contexto','Nudo','Giro','Pop','Cierre'];
@@ -50,7 +50,7 @@ fotos: v => `
   <p class="s">Las fotos de prensa y las capturas tienen dueño. Úsalas poco, solo para comentar la noticia, y sácalas si te lo piden. Las de esta grilla puedes usarlas dando el crédito.</p>`,
 grabar: v => { let t = 0; return `
   <div class="g"><h2>A grabar</h2><p>Lee en voz alta una vez, sin cámara. Después graba por bloques: si te equivocas, repites solo ese.</p><div><button class="b" data-a="prompter">Abrir teleprompter</button></div></div>
-  <div class="tabla"><table><thead><tr><th>Minuto</th><th>Bloque</th><th>De fondo</th></tr></thead><tbody>${v.bloques.map(b => { const s = Math.round(palabras(b.x) / 210 * 60), de = t; t += s; return `<tr><td style="white-space:nowrap">${mm(de)}–${mm(t)}</td><td><b>${h(b.t)}</b><br><span class="s">${h(b.x.slice(0, 70))}…</span></td><td>${b.img ? `<img src="${url(b.img.m)}" alt="" width="60" style="border-radius:8px">` : h(b.f)}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="tabla"><table><thead><tr><th>Minuto</th><th>Bloque</th><th>De fondo</th></tr></thead><tbody>${v.bloques.map(b => { const s = Math.round(palabras(b.x) / 210 * 60), de = t; t += s; return `<tr><td style="white-space:nowrap">${mm(de)}–${mm(t)}</td><td><b>${h(b.t)}</b><br><span class="s">${h(b.x.slice(0, 70))}…</span></td><td>${b.img ? `<img src="${url(mini(b.img))}" alt="" width="60" style="border-radius:8px">` : h(b.f)}</td></tr>`; }).join('')}</tbody></table></div>
   <div class="g"><h3>Cómo armarlo en TikTok</h3><ol class="dicho">${['Descarga las fotos elegidas: quedan numeradas en el orden del guion.','En la cámara de TikTok: Efectos, busca «Pantalla verde», y elige la primera foto.','Achícate y ponte abajo a un lado, para que la cara de la persona se vea completa.','Graba el bloque, pausa, cambia la foto, graba el siguiente.','Corta todos los silencios. Si respiras entre frases, eso también se va.','Activa subtítulos automáticos y corrige los nombres propios.','Pon el título del video arriba durante los primeros segundos.','En el bloque «Pop», agrega el sonido de pop de tu marca, salvo en historias tristes.'].map(x => `<li>${x}</li>`).join('')}</ol></div>`; },
 portada: v => `
   <div class="g"><h2>La portada</h2><p>Alguien que entra a tu perfil decide en dos segundos. Nombre grande, cara grande.</p></div>
@@ -58,7 +58,7 @@ portada: v => `
   <div class="g crece"><label class="l">Línea grande<input data-m="portada.0" value="${h(v.portada[0])}"></label><label class="l">Línea chica<input data-m="portada.1" value="${h(v.portada[1])}"></label>
   <div class="chips" role="group" aria-label="Color">${Object.entries(ESTILOS).map(([k, n]) => `<button data-a="estilo" data-i="${k}" aria-pressed="${(v.estilo || 'rosa') === k}">${n}</button>`).join('')}</div>
   <label class="l">Subir una foto<input type="file" accept="image/*" id="propia"></label>
-  ${v.bloques.some(b => b.img) ? `<div class="fotos">${v.bloques.map((b, i) => b.img ? `<button data-a="fondo" data-i="${i}" class="${v.fondo === i ? 'sel' : ''}" aria-label="Usar esta foto"><img src="${url(b.img.m)}" alt="" loading="lazy"></button>` : '').join('')}</div>` : ''}
+  ${v.bloques.some(b => b.img) ? `<div class="fotos">${v.bloques.map((b, i) => b.img ? `<button data-a="fondo" data-i="${i}" class="${v.fondo === i ? 'sel' : ''}" aria-label="Usar esta foto"><img src="${url(mini(b.img))}" alt="" loading="lazy"></button>` : '').join('')}</div>` : ''}
   <label class="l">Tamaño de la foto<input type="range" min="1" max="2.5" step=".05" data-m="zoom" value="${v.zoom || 1}"></label><label class="l">Altura de la foto<input type="range" min="0" max="1" step=".05" data-m="alto" value="${v.alto || 0}"></label>
   <div><button class="b" data-a="baja-portada">Descargar portada</button></div></div></div>`,
 publicar: v => `
@@ -76,7 +76,7 @@ export function dx(v) {
   if (med && n.vistas > med * 2.5) r.push(`<b>Esto va muy por sobre tu normal</b> (${num(med)}). Haz la parte 2 en menos de 24 horas y respóndela desde un comentario.`);
   return `<p>${r.join('</p><p>') || 'Dentro de lo normal. Sigue con el calendario y compara cuando tengas diez videos.'}</p>`;
 }
-const rejilla = (b, i) => { const l = buscado[b.f] || cache?.[b.f] || (b.img ? [b.img] : []); return (b.img && !l.some(f => f.g === b.img.g) ? [b.img, ...l] : l).map((f, k) => `<button data-a="elige" data-i="${i}" data-g="${h(f.g)}" class="${b.img?.g === f.g ? 'sel' : ''}" title="${h(f.t)}, ${h(f.a)}, ${h(f.l)}"><img src="${url(f.m)}" alt="${h(f.t)}" loading="lazy" referrerpolicy="no-referrer"></button>`).join(''); };
+const rejilla = (b, i) => { const l = buscado[b.f] || cache?.[b.f] || (b.img ? [b.img] : []); return (b.img && !l.some(f => f.g === b.img.g) ? [b.img, ...l] : l).map((f, k) => `<button data-a="elige" data-i="${i}" data-g="${h(f.g)}" class="${b.img?.g === f.g ? 'sel' : ''}" title="${h(f.t)}, ${h(f.a)}, ${h(f.l)}"><img src="${url(mini(f))}" data-g="${h(f.g)}" alt="${h(f.t)}" loading="lazy" referrerpolicy="no-referrer"></button>`).join(''); };
 async function busca(v, i) {
   const b = v.bloques[i], c = $('#fotos-' + i); if (!b.f) return; c.innerHTML = '<p class="s" style="grid-column:1/-1">Buscando…</p>';
   try { buscado[b.f] ||= await buscarFotos(b.f); if (c.isConnected) c.innerHTML = rejilla(b, i) || '<p class="s" style="grid-column:1/-1">No hay fotos libres con ese nombre. Prueba solo con el nombre, en inglés, o usa los links de abajo.</p>'; return true; }
@@ -84,7 +84,7 @@ async function busca(v, i) {
 }
 async function pinta(v) {
   const c = $('#port'); if (!c) return; let foto = propia[v.id], b = v.bloques[v.fondo]?.img;
-  if (!foto && b) try { foto = await carga(b.g); } catch { try { foto = await carga(b.m); } catch { aviso('Esa foto no se deja usar en la portada. Descárgala y súbela tú.'); } }
+  if (!foto && b) try { foto = await carga(b.g); } catch { try { foto = await carga(mini(b)); } catch { aviso('Esa foto no se deja usar en la portada. Descárgala y súbela tú.'); } }
   if (c.isConnected) await dibuja(c, { l1: v.portada[0], l2: v.portada[1], serie: SERIES[v.serie].toLowerCase(), estilo: v.estilo, foto, zoom: +v.zoom || 1, y: +v.alto || 0 });
 }
 function mide(v) {
@@ -135,10 +135,12 @@ export async function sube(v, file) { try { propia[v.id] = await carga(URL.creat
 
 function prompter(v) {
   const d = $('#prompter'); let anda = false, ult = 0, y = 0;
-  d.innerHTML = `<div class="m"><b>${h(v.titulo)}</b></div><div class="p" tabindex="0">${v.bloques.map(b => `<section><div><small>${h(b.t)}</small>${h(b.x)}</div>${b.img ? `<img src="${url(b.img.m)}" alt="">` : ''}</section>`).join('')}</div><div class="m"><button class="b" id="pp">Empezar</button><label>Velocidad <input type="range" id="pv" min="110" max="260" value="180"></label><label>Letra <input type="range" id="pt" min="24" max="64" value="38"></label><button class="b v" id="pc">Cerrar</button></div>`;
+  d.innerHTML = `<div class="m"><b>${h(v.titulo)}</b></div><div class="p" tabindex="0">${v.bloques.map(b => `<section><div><small>${h(b.t)}</small>${h(b.x)}</div>${b.img ? `<img src="${url(mini(b.img))}" alt="">` : ''}</section>`).join('')}</div><div class="m"><button class="b" id="pp">Empezar</button><label>Velocidad <input type="range" id="pv" min="110" max="260" value="180"></label><label>Letra <input type="range" id="pt" min="24" max="64" value="38"></label><button class="b v" id="pc">Cerrar</button></div>`;
   const p = $('.p', d), tot = palabras(texto(v)), pp = $('#pp', d);
   const paso = t => { if (!anda || !d.open) return; const dt = Math.min(100, t - ult) / 1000; ult = t; const util = p.scrollHeight - p.clientHeight; y += util / (tot / $('#pv', d).value * 60) * dt; p.scrollTop = y; if (y >= util) { anda = false; pp.textContent = 'Empezar de nuevo'; y = 0; return; } requestAnimationFrame(paso); };
   pp.onclick = () => { anda = !anda; pp.textContent = anda ? 'Pausar' : 'Seguir'; if (anda) { y = pp.dataset.r ? 0 : p.scrollTop; ult = performance.now(); requestAnimationFrame(paso); } };
   $('#pt', d).oninput = e => p.style.setProperty('--tam', e.target.value + 'px'); $('#pc', d).onclick = () => d.close(); d.onclose = () => { anda = false; d.innerHTML = ''; };
   p.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); pp.click(); } }; d.showModal(); p.focus();
 }
+// Si una miniatura falla, prueba con la foto original; si tampoco abre, la saca de la grilla.
+document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.dataset.g) return; if (i.dataset.g !== i.src && !i.dataset.r) { i.dataset.r = 1; i.src = i.dataset.g; } else i.closest('button').hidden = true; }, true);
