@@ -1,0 +1,56 @@
+import { SERIES } from './store.js';
+export function pedido(v) {
+  const largo = { gran:'260 a 320 palabras (unos 75 a 95 segundos)', chiclito:'80 a 110 palabras (unos 30 segundos)', revento:'300 a 360 palabras, con 4 noticias de los últimos 7 días' }[v.serie];
+  return `Eres guionista de "Copucha Pop", una cuenta chilena de TikTok e Instagram que cuenta historias de cultura pop a cámara, con fotos de fondo (pantalla verde).
+
+TEMA: ${v.titulo || '(sin título)'}
+SERIE: ${SERIES[v.serie]}
+${v.pista ? 'QUÉ INVESTIGAR: ' + v.pista : ''}
+
+PRIMERO investiga en la web. Usa solo hechos que encuentres en al menos dos fuentes confiables. Lo que venga de una sola persona va como "según contó…". Nada de rumores presentados como hechos, nada sobre menores ni salud mental sin confirmación pública de la persona.
+
+ESCRIBE un guion de ${largo}, para leer en voz alta, en español de Chile suave: tuteo, frases cortas, tono de amiga o amigo que te cuenta algo increíble. Cero relleno.
+
+ESTRUCTURA, un bloque por foto (7 a 10 bloques):
+- Gancho: una pregunta que ponga a quien mira en el lugar del protagonista ("¿Te imaginas que…? Le pasó a…"), o "¿Me creerías si te digo que…?", o "¿Te acuerdas de…?". Menos de 8 segundos.
+- Entrada: "Esto es Copucha Pop, y hoy la copucha es…".
+- Contexto: año y lugar concretos.
+- Nudo: 2 o 3 bloques; cada uno abre una pregunta nueva. Detalles específicos (edades, fechas, citas).
+- Giro: donde todo cambia.
+- Pop: el dato más fuerte, dicho en pocas palabras.
+- Cierre: qué pasó después y una pregunta fácil de contestar en comentarios.
+No uses muletillas de otras cuentas ("no tiene que imaginarse nada", "are you ready", "let's go").
+
+RESPONDE SOLO con este JSON, sin texto alrededor:
+{"titulo":"","portada":["LÍNEA CORTA","segunda línea"],"otros":["gancho alternativo 1","gancho alternativo 2"],"bloques":[{"t":"Gancho","x":"texto","f":"búsqueda de foto, 2 a 4 palabras, nombre de la persona o lugar"}],"fuentes":[["Medio: título","https://…"]],"revisar":["dato que conviene confirmar antes de grabar"],"caption":"en minúsculas, con pregunta","tags":"#copuchapop #…"}`;
+}
+export function lee(txt) {
+  const a = txt.indexOf('{'), z = txt.lastIndexOf('}'); if (a < 0 || z < a) throw new Error('No encontré el guion en esa respuesta. Copia la respuesta completa de Claude.');
+  let j; try { j = JSON.parse(txt.slice(a, z + 1)); } catch { throw new Error('La respuesta llegó cortada. Pídele a Claude que la repita completa.'); }
+  if (!Array.isArray(j.bloques) || !j.bloques.length) throw new Error('La respuesta no trae bloques de guion.');
+  const s = x => typeof x === 'string' ? x : '', l = x => Array.isArray(x) ? x : [];
+  return { titulo: s(j.titulo), portada: [s(l(j.portada)[0]), s(l(j.portada)[1])], otros: l(j.otros).map(s).filter(Boolean), bloques: j.bloques.map(b => ({ t: s(b?.t) || 'Nudo', x: s(b?.x), f: s(b?.f) })), fuentes: l(j.fuentes).map(f => [s(f?.[0]) || s(f?.[1]), s(f?.[1])]).filter(f => /^https?:\/\//.test(f[1])), revisar: l(j.revisar).map(s).filter(Boolean), caption: s(j.caption), tags: s(j.tags) };
+}
+export async function escribe(v, clave, avisa) {
+  const { default: Anthropic } = await import('./anthropic.js');
+  const c = new Anthropic({ apiKey: clave, dangerouslyAllowBrowser: true });
+  const messages = [{ role: 'user', content: pedido(v) }];
+  try {
+    for (let n = 0; n < 5; n++) {
+      const st = c.beta.messages.stream({ model: 'claude-opus-5-6', max_tokens: 32000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'medium' }, tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 8 }], messages });
+      st.on('streamEvent', e => { const t = e.type === 'content_block_start' && e.content_block.type; if (t === 'server_tool_use') avisa('Buscando en la web…'); else if (t === 'thinking') avisa('Pensando la historia…'); else if (t === 'text') avisa('Escribiendo el guion…'); });
+      const m = await st.finalMessage();
+      if (m.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: m.content }); continue; }
+      if (m.stop_reason === 'refusal') throw new Error('Claude prefirió no escribir sobre este tema. Prueba con otro enfoque.');
+      if (m.stop_reason === 'max_tokens') throw new Error('El guion quedó demasiado largo y se cortó. Inténtalo de nuevo.');
+      return lee(m.content.filter(b => b.type === 'text').map(b => b.text).join(''));
+    }
+    throw new Error('La investigación se alargó demasiado. Inténtalo con un tema más acotado.');
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError) throw new Error('Esa clave no funciona. Revísala en Ajustes.');
+    if (e instanceof Anthropic.RateLimitError) throw new Error('Llegaste al límite de tu cuenta por ahora. Espera un minuto y repite.');
+    if (e instanceof Anthropic.APIConnectionError) throw new Error('No hay conexión con Claude. Revisa tu internet.');
+    if (e instanceof Anthropic.APIError) throw new Error('Claude respondió con un error: ' + e.message);
+    throw e;
+  }
+}

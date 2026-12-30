@@ -1,0 +1,11 @@
+// Copu: los ojos que miran de reojo y el globo que se infla con el avance.
+const ojo = x => `<g transform="translate(${x} 62)"><ellipse rx="33" ry="37" fill="#fff"/><g class="pupila"><circle cx="15" cy="7" r="19" fill="#3B0614"/><circle cx="22" cy="0" r="5.5" fill="#fff"/></g><path d="M-37-4C-33-44 33-48 37-11C18-22-15-20-37-4Z" fill="#3B0614"/></g>`;
+export const copu = (p, color = '#C4102B') => { const luz = color === '#C4102B' ? '#3B0614' : '#C4102B'; return `<div class="copu" aria-hidden="true"><svg viewBox="0 0 240 260">${ojo(78)}${ojo(162)}<g class="globo" style="transform:scale(${(.26 + p * .74).toFixed(2)})"><g transform="translate(120 176) scale(.82)"><circle r="100" fill="${color}"/><path d="M-70 38A80 80 0 0 0 52 62A92 92 0 0 1-70 38Z" fill="${luz}" opacity=".25"/><path d="M-66-22C-60-52-38-70-12-74" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="-68" cy="6" r="8" fill="#fff"/></g></g></svg></div>`; };
+let pend; addEventListener('pointermove', e => { if (pend || e.pointerType === 'touch') return; pend = requestAnimationFrame(() => { pend = 0; document.querySelectorAll('.pupila').forEach(p => { const r = p.ownerSVGElement.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height * .24, e.clientX - r.left - r.width / 2); p.style.transform = `translate(${(Math.cos(a) * 13 - 13).toFixed(1)}px,${(Math.sin(a) * 13 - 4).toFixed(1)}px)`; }); }); });
+export function pop(el) {
+  new Audio('marca/pop.wav').play().catch(() => {});
+  if (!el || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .65;
+  for (let i = 0; i < 26; i++) { const g = document.createElement('div'), t = 8 + Math.random() * 30, a = Math.random() * 6.3, d = 90 + Math.random() * 240; g.className = 'gota'; g.style.cssText = `left:${x}px;top:${y}px;width:${t}px;height:${t}px;background:${['#FFA6D2','#C4102B','#B8F2DA'][i % 3]}`; document.body.append(g);
+    g.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 120}px) scale(0)` }], { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.1,.7,.4,1)' }).onfinish = () => g.remove(); }
+}
