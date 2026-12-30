@@ -8,6 +8,6 @@ export const NOMBRES = [
   { u:'copuchapop', n:'Copucha Pop', saludo:'Esto es Copucha Pop, y hoy', por:'El que te gustó. Queda aquí por si prefieres sonar a programa.' } ];
 export const quien = u => NOMBRES.find(n => n.u === u) || NOMBRES[0];
 export const saluda = (t, u) => { for (const n of NOMBRES) if (t.startsWith(n.saludo)) return quien(u).saludo + t.slice(n.saludo.length); return t; };
-export const MAS = ['traigocopucha','tengounacopucha','mecontaronunacopucha','supelacopucha','yosupelacopucha','tecuentolacopucha','esperatequetecuento','notevasacreer','mecontaroneso','tengouncahuin'];
+export const MAS = ['tecopucheo','melasetodas','mesoplaron','segunmitia','todavianolosupero','peroesperate','quedepegada','copuchaconmigo','profedefarandula','tecuentoaltiro','cachaloquesupe','mesoplaronalgo','traigocopucha','tengounacopucha','mecontaronunacopucha','supelacopucha','yosupelacopucha','tecuentolacopucha','esperatequetecuento','notevasacreer','mecontaroneso','tengouncahuin'];
 const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 export const conNombre = s => { const n = limpio(s); return n ? [`${n}tienecopucha`, `lacopuchade${n}`, `${n}copucha`, `${n}tecuenta`, `copuchascon${n}`].filter(x => x.length <= 24) : []; };
