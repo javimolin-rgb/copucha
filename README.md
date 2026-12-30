@@ -1,6 +1,6 @@
 # copucha
 
-Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. Nombre sugerido: **@tengocopucha**.
+Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. La cuenta es **@javicopucha**.
 
 **Ábrela aquí:** https://javimolin-rgb.github.io/copucha/
 
@@ -11,7 +11,7 @@ Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. 
 - **Videos:** cada video en seis pasos: historia, guion, fotos, grabar, portada y publicar. Hay 19 guiones listos, cada uno con sus datos, fuentes, fotos y portada.
 - **Plan:** ocho semanas, del 4 de enero al Festival de Viña 2027.
 - **Estudio:** qué le funciona al perfil de referencia, con 3.293 publicaciones medidas.
-- **Marca:** nombres de usuario (al elegir uno cambia todo lo demás), logo, colores, letras, voz, bios y archivos.
+- **Marca:** logo, colores, letras, voz, bios, archivos y otros nombres de usuario por si el elegido está tomado (al cambiarlo cambia todo lo demás).
 
 ## Los guiones
 

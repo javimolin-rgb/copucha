@@ -8,11 +8,11 @@ export const PASOS = [['historia','Historia'],['guion','Guion'],['fotos','Fotos'
 export const nuevo = (base, extra = {}) => ({ ...copia(base), id: base.id || uid(), fecha: '', hecho: {}, conf: {}, link: '', num: {}, ...extra });
 export const deIdea = (i, fecha = '') => { const v = nuevo(VACIO, { id: 'i-' + i[0], titulo: i[1], pista: i[5], fecha }); v.bloques[0].x = i[2]; v.bloques[1].x = `${quien(S?.usuario).saludo} es la de…`; return v; };
 const LISTO = g => ({ historia: true, guion: true, ...(g.bloques.every(b => b.img) ? { fotos: true } : {}), ...(g.fondo != null ? { portada: true } : {}) });
-export const deGuion = (id, extra = {}) => { const g = GUIONES.find(g => g.id === id); return g && nuevo(g, { hecho: LISTO(g), ...extra }); };
+export const deGuion = (id, extra = {}) => { const g = GUIONES.find(g => g.id === id); if (!g) return; const v = nuevo(g, { hecho: LISTO(g), ...extra }); for (const b of v.bloques) b.x = saluda(b.x, S?.usuario); return v; };
 // [fecha, id, fija]: los de Viña no se mueven porque dependen del festival
 const FECHAS = [['2027-01-04','betty'],['2027-01-06','titanic'],['2027-01-08','floricienta'],['2027-01-11','r-1'],['2027-01-13','shakira'],['2027-01-15','quico'],['2027-01-20','friends'],['2027-01-22','pascal'],['2027-01-27','monlaferte'],['2027-01-29','selena'],['2027-02-03','harrypotter'],['2027-02-05','britneyjustin'],['2027-02-10','piscinazo',1],['2027-02-12','monstruo',1],['2027-02-17','reik',1],['2027-02-19','pausini',1],['2027-02-24','laley',1],['2027-02-26','jihyo',1],['2027-02-27','arjona',1]];
 const LUNES = ['2027-01-18','2027-01-25','2027-02-01','2027-02-08','2027-02-15','2027-02-22'];
-const semilla = () => ({ v: 2, inicio: '2027-01-04', usuario: 'tengocopucha', nombre: '', checks: {}, videos: [
+const semilla = () => ({ v: 3, inicio: '2027-01-04', usuario: 'javicopucha', nombre: 'Javi', checks: {}, videos: [
   ...FECHAS.map(([f, id, fijo]) => deGuion(id, { fecha: f, fijo: !!fijo })),
   ...LUNES.map((f, n) => nuevo(REVENTO, { id: 'r-' + (n + 2), fecha: f, titulo: `Reventó: semana del ${+f.slice(8)} de ${f[6] === '1' ? 'enero' : 'febrero'}` }))] });
 // Huella de los guiones de la primera versión: si el texto guardado calza, nadie lo tocó y se puede cambiar por el nuevo.
@@ -20,12 +20,14 @@ const V1 = {"betty":"dkkqj7","floricienta":"176295r","quico":"eonfru","pascal":"
 const huella = v => { let n = 5381; for (const c of v.bloques.map(b => b.x).join('|')) n = (n * 33 ^ c.codePointAt(0)) >>> 0; return n.toString(36); };
 const renueva = (v, g) => ({ ...copia(g), fecha: v.fecha, fijo: v.fijo, link: v.link, num: v.num, conf: {}, hecho: { ...LISTO(g), ...v.hecho } });
 function alDia(e) {
-  if (e.v >= 2) return e;
-  e.videos = e.videos.map(v => {
+  if (e.v >= 3) return e;
+  if (!(e.v >= 2)) e.videos = e.videos.map(v => {
     const g = GUIONES.find(g => g.id === v.id || 'i-' + g.id === v.id), vacio = v.id.startsWith('i-') && v.bloques.slice(2).every(b => !b.x.trim());
     return g && !v.hecho.publicar && (vacio || huella(v) === V1[v.id]) ? renueva(v, g) : { datos: [], ojo: [], ...v };
   });
-  return { ...e, v: 2, usuario: 'tengocopucha', nombre: '' };
+  // v3: el nombre definitivo es @javicopucha
+  for (const v of e.videos) if (!v.hecho.publicar) for (const b of v.bloques) b.x = saluda(b.x, 'javicopucha');
+  return { ...e, v: 3, usuario: 'javicopucha', nombre: e.nombre || 'Javi' };
 }
 let S; try { S = JSON.parse(localStorage.getItem(K)); } catch {}
 S = S?.videos ? alDia(S) : semilla();
