@@ -1,4 +1,4 @@
-import { h, url, $, num, fecha, dia, aviso, copia, baja, lento } from './util.js';
+import { h, url, $, num, fecha, dia, aviso, copia, baja, datos } from './util.js';
 import { estado, guarda, video, avance, porFecha, segundos, PASOS, SERIES, nuevo, deIdea, hoy, suma, dias, importa, reinicia, clave } from './store.js';
 import { VACIO, REVENTO } from './guiones.js';
 import { IDEAS, CATS, GANCHOS } from './ideas.js';
@@ -47,8 +47,7 @@ function listaIdeas(usadas = new Set(estado().videos.map(v => v.id))) {
   return r.map(([i, p]) => { const n = Math.round((p - 4) / 8 * 5); return `<li style="grid-template-columns:minmax(0,1fr) auto auto"><div><b>${h(i[1])}</b><p class="s" style="font-size:15px">${h(i[2])}</p></div><div class="pot" role="img" aria-label="Potencial ${n} de 5">${[1,2,3,4,5].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</div>${usadas.has('i-' + i[0]) ? `<a class="b c" href="#/video/i-${i[0]}">Abrir</a>` : `<button class="b" data-a="usa" data-t="${i[0]}">Crear video</button>`}</li>`; }).join('') || '<li><p>Nada con esa búsqueda. Escríbela arriba y crea el video tú.</p></li>'; }
 async function pintaRadar() {
   const c = $('#radar'); if (!c) return;
-  if (!radar) { const [u, r] = [location.hostname.split('.')[0], location.pathname.split('/')[1]], fuentes = ['data/radar.json']; if (location.hostname.endsWith('.github.io') && r) fuentes.unshift(`https://raw.githubusercontent.com/${u}/${r}/main/data/radar.json`);
-    for (const f of fuentes) try { const x = await fetch(f, { cache: 'no-cache' }); if (x.ok) { radar = await x.json(); break; } } catch {} }
+  radar ||= await datos('radar');
   if (!c.isConnected) return; if (!radar) return c.innerHTML = '<p>No pude cargar el radar. Revisa tu conexión y vuelve a entrar.</p>';
   const T = [...new Set(radar.noticias.map(n => n.tema))];
   c.innerHTML = `<p class="s" style="margin-bottom:22px">Actualizado el ${new Date(radar.fecha).toLocaleString('es-CL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false })}. Se renueva solo cada mañana. Son titulares ajenos: ábrelos y confírmalos.</p><div class="g dos">${T.map(t => `<div><h2>${h(t)}</h2><ul class="g" style="gap:0;margin-top:10px">${radar.noticias.filter(n => n.tema === t).slice(0, 7).map(n => `<li class="fila" style="padding:12px 0;border-top:1.5px solid var(--linea);flex-wrap:nowrap"><div class="crece"><a href="${url(n.u)}" target="_blank" rel="noopener">${h(n.t)}</a><br><span class="s">${h(n.medio)}</span></div><button class="b c" data-a="de-noticia" data-t="${h(n.t)}" data-u="${h(n.u)}" data-n="${h(n.medio)}" aria-label="Crear video con: ${h(n.t)}">Usar</button></li>`).join('')}</ul></div>`).join('')}

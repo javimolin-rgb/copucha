@@ -1,4 +1,4 @@
-import { h, url, $, num, fecha, aviso, copia, baja } from './util.js';
+import { h, url, $, num, fecha, aviso, copia, baja, datos } from './util.js';
 import { video, avance, guarda, PASOS, SERIES, segundos, palabras, clave, estado } from './store.js';
 import { copu, pop } from './copu.js';
 import { buscarFotos } from './fotos.js';
@@ -96,7 +96,7 @@ function mide(v) {
 }
 export async function monta(v, paso) {
   if (paso === 'guion') mide(v); if (paso === 'portada') pinta(v);
-  if (paso === 'fotos' && !cache) { try { cache = await (await fetch('data/fotos.json')).json(); } catch { cache = {}; } v.bloques.forEach((b, i) => { const c = $('#fotos-' + i); if (c) c.innerHTML = rejilla(b, i); }); }
+  if (paso === 'fotos' && !cache) { cache = await datos('fotos') || {}; v.bloques.forEach((b, i) => { const c = $('#fotos-' + i); if (c) c.innerHTML = rejilla(b, i); }); }
 }
 export function cambia(v, m) { if (m.startsWith('bloques') || m === 'serie') mide(v); if (/^(portada|zoom|alto|serie)/.test(m)) pinta(v); if (m.startsWith('num')) $('#dx').innerHTML = dx(v); }
 const aplica = (v, r) => { Object.assign(v, { ...r, titulo: r.titulo || v.titulo, portada: r.portada[0] ? r.portada : v.portada, conf: {}, hecho: {}, fondo: undefined }); guarda(); };
