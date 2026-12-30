@@ -1,6 +1,6 @@
 # copucha
 
-Plataforma para armar **Copucha Pop** (@copuchapop): historias de famosos para TikTok e Instagram.
+Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. Nombre sugerido: **@tengocopucha**.
 
 **Ábrela aquí:** https://javimolin-rgb.github.io/copucha/
 
@@ -8,14 +8,16 @@ Plataforma para armar **Copucha Pop** (@copuchapop): historias de famosos para T
 
 - **Inicio:** el próximo video y la lista para partir.
 - **Ideas:** 42 historias por investigar, el radar de farándula del día y fórmulas de gancho.
-- **Videos:** cada video en seis pasos: historia, guion, fotos, grabar, portada y publicar. Hay 13 guiones escritos.
+- **Videos:** cada video en seis pasos: historia, guion, fotos, grabar, portada y publicar. Hay 19 guiones listos, cada uno con sus datos, fuentes, fotos y portada.
 - **Plan:** ocho semanas, del 4 de enero al Festival de Viña 2027.
 - **Estudio:** qué le funciona al perfil de referencia, con 3.293 publicaciones medidas.
-- **Marca:** nombres de usuario, logo, colores, letras, voz, bios y archivos.
+- **Marca:** nombres de usuario (al elegir uno cambia todo lo demás), logo, colores, letras, voz, bios y archivos.
 
-## Antes de publicar una historia
+## Los guiones
 
-Cada guion trae fuentes y una lista de datos por confirmar en el paso «Historia». Confírmalos: se habla de personas reales.
+Están en `js/guiones.js`. Cada uno trae `datos` (lo comprobado, con su fuente) y `ojo` (dónde no coinciden las fuentes y cómo decirlo). Las fotos y portadas elegidas están en `js/elegidas.js`.
+
+El resumen de los lunes se escribe con noticias de esa semana. Si `data/semana.json` trae una lista de guiones con los mismos campos y el `id` del lunes (`r-2`, `r-3`…), la plataforma lo carga sola en el calendario.
 
 ## Dónde queda todo
 

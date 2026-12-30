@@ -1,5 +1,6 @@
 import { h, url, $, num, fecha, aviso, copia, baja, datos } from './util.js';
-import { video, avance, guarda, PASOS, SERIES, segundos, palabras, clave, estado } from './store.js';
+import { video, avance, guarda, PASOS, SERIES, segundos, palabras, clave, estado, original, restaura } from './store.js';
+import { quien } from './nombres.js';
 import { copu, pop } from './copu.js';
 import { buscarFotos, mini } from './fotos.js';
 import { ESTILOS, dibuja, carga } from './portada.js';
@@ -24,8 +25,10 @@ export function taller(id, paso) {
 }
 const V = {
 historia: v => `
-  <div class="g"><h2>Confirma la historia</h2><p>${v.revisar.length ? 'Marca cada punto cuando lo hayas comprobado. Un dato falso sobre una persona real te puede costar la cuenta.' : 'Agrega al menos dos fuentes antes de escribir.'}</p>
-  <div>${v.revisar.map((r, i) => `<label class="ch"><input type="checkbox" data-c="${i}" ${v.conf[i] ? 'checked' : ''}><span>${h(r)}</span></label>`).join('')}</div></div>
+  ${v.datos?.length ? `<div class="g"><h2>Lo que hay detrás</h2><p>Cada dato con la fuente de donde salió. Léelos una vez y ya tienes qué contestar en los comentarios.</p><ul class="datos">${v.datos.map(([d, i]) => `<li><span>${h(d)}</span>${v.fuentes[i] ? `<a href="${url(v.fuentes[i][1])}" target="_blank" rel="noopener">${h(v.fuentes[i][0].split(':')[0])}</a>` : ''}</li>`).join('')}</ul></div>` : ''}
+  ${v.ojo?.length ? `<div class="g"><h3>Ojo al contarlo</h3><ul class="dicho">${v.ojo.map(o => `<li>${h(o)}</li>`).join('')}</ul></div>` : ''}
+  ${v.revisar.length || !v.datos?.length ? `<div class="g"><h2>Confirma la historia</h2><p>${v.revisar.length ? 'Marca cada punto cuando lo hayas comprobado. Un dato falso sobre una persona real te puede costar la cuenta.' : 'Agrega al menos dos fuentes antes de escribir.'}</p>
+  <div>${v.revisar.map((r, i) => `<label class="ch"><input type="checkbox" data-c="${i}" ${v.conf[i] ? 'checked' : ''}><span>${h(r)}</span></label>`).join('')}</div></div>` : ''}
   <div class="g"><h3>Fuentes</h3>${v.fuentes.length ? `<ul class="g" style="gap:6px">${v.fuentes.map((f, i) => `<li class="fila"><a class="crece" href="${url(f[1])}" target="_blank" rel="noopener">${h(f[0])}</a><button class="x" data-a="quita-fuente" data-i="${i}" aria-label="Quitar fuente">×</button></li>`).join('')}</ul>` : '<p class="s">Todavía no hay fuentes.</p>'}
   <form class="fila" data-f="fuente"><input class="crece" name="u" type="url" required placeholder="Pega el link de una nota o entrevista" aria-label="Link de la fuente"><button class="b c">Agregar</button></form>
   <div class="enl">Investigar en: ${[['Google Noticias','https://news.google.com/search?hl=es-419&gl=CL&q='],['Wikipedia','https://es.wikipedia.org/w/index.php?search='],['YouTube, entrevistas','https://www.youtube.com/results?search_query=entrevista+'],['TikTok, qué ya se contó','https://www.tiktok.com/search?q=']].map(([n, u]) => `<a target="_blank" rel="noopener" href="${u}${q(v.titulo)}">${n}</a>`).join('')}</div></div>
@@ -36,12 +39,12 @@ historia: v => `
   <p class="s" id="ia-estado">${clave.get() ? 'Usa tu clave de la API de Claude. Se cobra a tu cuenta.' : '«Escribir ahora» necesita una clave de la API. «Usar mi Claude sin clave» copia el pedido para que lo pegues en claude.ai.'}</p>
   <div id="pega" class="g" hidden><label class="l">Pega aquí la respuesta de Claude<textarea id="respuesta" rows="4"></textarea></label><div><button class="b" data-a="ia-pega">Armar el video</button></div></div></div>`,
 guion: v => `
-  <div class="g"><h2>El guion</h2><div id="medida"></div></div>
+  <div class="g"><h2>El guion</h2><div id="medida"></div>${original(v) ? '<div><button class="b c" data-a="restaura">Volver al guion original</button></div>' : ''}</div>
   ${v.otros.length ? `<div class="g" style="gap:4px"><h3>Otros ganchos para este video</h3>${v.otros.map((o, i) => `<div class="fila" style="padding:8px 0"><p class="crece">${h(o)}</p><button class="b c" data-a="gancho" data-i="${i}">Usar este</button></div>`).join('')}</div>` : ''}
   <div>${v.bloques.map((b, i) => `<div class="bloque"><div><select data-m="bloques.${i}.t" aria-label="Tipo de bloque">${[...new Set([...TIPOS, b.t])].map(t => `<option ${t === b.t ? 'selected' : ''}>${h(t)}</option>`).join('')}</select><span class="s" data-seg="${i}"></span></div><textarea data-m="bloques.${i}.x" rows="2" aria-label="Texto del bloque ${i + 1}">${h(b.x)}</textarea><button class="x" data-a="quita-bloque" data-i="${i}" aria-label="Quitar bloque">×</button></div>`).join('')}
   <div class="fila" style="padding-top:16px;border-top:1.5px solid var(--linea)"><button class="b c" data-a="mas-bloque">Agregar bloque</button><button class="b c" data-a="copia-guion">Copiar guion</button></div></div>`,
 fotos: v => `
-  <div class="g"><h2>Una foto por bloque</h2><p>El perfil que estudiamos cambia de foto cada 10 a 19 segundos. Aquí aparecen fotos con licencia libre; toca la que quieras usar.</p>
+  <div class="g"><h2>Una foto por bloque</h2><p>El perfil que estudiamos cambia de foto cada 10 a 19 segundos. ${v.bloques.every(b => b.img) ? 'Ya están elegidas, todas con licencia libre. Si alguna no te gusta, toca otra.' : 'Aquí aparecen fotos con licencia libre; toca la que quieras usar.'}</p>
   <div class="fila"><button class="b" data-a="todas-fotos">Buscar para todos</button><button class="b c" data-a="baja-fotos">Descargar elegidas</button><button class="b c" data-a="creditos">Copiar créditos</button></div></div>
   <div>${v.bloques.map((b, i) => `<div class="toma"><p><span class="pil">${h(b.t)}</span> ${h(b.x.slice(0, 120))}${b.x.length > 120 ? '…' : ''}</p>
   <form class="fila" data-f="foto" data-i="${i}"><input class="crece" name="q" data-m="bloques.${i}.f" value="${h(b.f)}" placeholder="Nombre de la persona o lugar" aria-label="Buscar foto para el bloque ${i + 1}"><button class="b c">Buscar</button></form>
@@ -50,7 +53,7 @@ fotos: v => `
   <p class="s">Las fotos de prensa y las capturas tienen dueño. Úsalas poco, solo para comentar la noticia, y sácalas si te lo piden. Las de esta grilla puedes usarlas dando el crédito.</p>`,
 grabar: v => { let t = 0; return `
   <div class="g"><h2>A grabar</h2><p>Lee en voz alta una vez, sin cámara. Después graba por bloques: si te equivocas, repites solo ese.</p><div><button class="b" data-a="prompter">Abrir teleprompter</button></div></div>
-  <div class="tabla"><table><thead><tr><th>Minuto</th><th>Bloque</th><th>De fondo</th></tr></thead><tbody>${v.bloques.map(b => { const s = Math.round(palabras(b.x) / 210 * 60), de = t; t += s; return `<tr><td style="white-space:nowrap">${mm(de)}–${mm(t)}</td><td><b>${h(b.t)}</b><br><span class="s">${h(b.x.slice(0, 70))}…</span></td><td>${b.img ? `<img src="${url(mini(b.img))}" alt="" width="60" style="border-radius:8px">` : h(b.f)}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="tabla"><table><thead><tr><th>Minuto</th><th>Bloque</th><th>De fondo</th></tr></thead><tbody>${v.bloques.map(b => { const s = Math.round(palabras(b.x) / 210 * 60), de = t; t += s; return `<tr><td style="white-space:nowrap">${mm(de)}–${mm(t)}</td><td><b>${h(b.t)}</b><br><span class="s">${h(b.x.slice(0, 70))}…</span></td><td>${b.img ? `<img src="${url(mini(b.img))}" alt="" width="60" loading="lazy" style="border-radius:8px">` : h(b.f)}</td></tr>`; }).join('')}</tbody></table></div>
   <div class="g"><h3>Cómo armarlo en TikTok</h3><ol class="dicho">${['Descarga las fotos elegidas: quedan numeradas en el orden del guion.','En la cámara de TikTok: Efectos, busca «Pantalla verde», y elige la primera foto.','Achícate y ponte abajo a un lado, para que la cara de la persona se vea completa.','Graba el bloque, pausa, cambia la foto, graba el siguiente.','Corta todos los silencios. Si respiras entre frases, eso también se va.','Activa subtítulos automáticos y corrige los nombres propios.','Pon el título del video arriba durante los primeros segundos.','En el bloque «Pop», agrega el sonido de pop de tu marca, salvo en historias tristes.'].map(x => `<li>${x}</li>`).join('')}</ol></div>`; },
 portada: v => `
   <div class="g"><h2>La portada</h2><p>Alguien que entra a tu perfil decide en dos segundos. Nombre grande, cara grande.</p></div>
@@ -89,7 +92,7 @@ async function pinta(v) {
 }
 function mide(v) {
   const m = $('#medida'); if (!m) return; const s = segundos(v), [a, z] = META[v.serie], t = texto(v), g = v.bloques[0]?.x || '', max = z * 1.4;
-  let ac = 0, dice = false; for (const b of v.bloques) { if (ac < 16 && /copucha es|copucha pop|esto es/i.test(b.x)) dice = true; ac += palabras(b.x) / 3.5; }
+  let ac = 0, dice = false; for (const b of v.bloques) { if (ac < 16 && (b.t === 'Entrada' || /copucha|esto es/i.test(b.x))) dice = true; ac += palabras(b.x) / 3.5; }
   const R = [[/\?/.test(g), 'El gancho es una pregunta'], [palabras(g) <= 42 && palabras(g) > 4, 'El gancho dura menos de 12 segundos'], [dice || v.serie === 'chiclito', 'Dices de quién se trata antes de los 15 segundos'], [/(19|20)\d\d|años/.test(t), 'Hay un año o lugar concreto'], [v.bloques.some(b => b.t === 'Pop' && palabras(b.x) > 4), 'Hay un momento «Pop»'], [/\?/.test(v.bloques.at(-1)?.x || ''), 'Cierras con una pregunta'], [!/\[/.test(t), 'No quedan espacios por completar']];
   m.innerHTML = `<div class="g" style="gap:10px"><p><b>${mm(s)}</b> hablando a ritmo normal. Apunta a entre ${a} y ${z} segundos.</p><div class="barra"><em style="left:${a / max * 100}%;width:${(z - a) / max * 100}%"></em><i style="width:${Math.min(100, s / max * 100)}%;opacity:.85"></i></div><ul class="rev g dos" style="gap:0 24px">${R.map(([ok, x]) => `<li class="${ok ? 'si' : ''}"><span>${x}${ok ? '' : ' <span class="s">(falta)</span>'}</span></li>`).join('')}</ul></div>`;
   v.bloques.forEach((b, i) => { const e = $(`[data-seg="${i}"]`); if (e) e.textContent = Math.round(palabras(b.x) / 3.5) + ' s'; });
@@ -99,7 +102,7 @@ export async function monta(v, paso) {
   if (paso === 'fotos' && !cache) { cache = await datos('fotos') || {}; v.bloques.forEach((b, i) => { const c = $('#fotos-' + i); if (c) c.innerHTML = rejilla(b, i); }); }
 }
 export function cambia(v, m) { if (m.startsWith('bloques') || m === 'serie') mide(v); if (/^(portada|zoom|alto|serie)/.test(m)) pinta(v); if (m.startsWith('num')) $('#dx').innerHTML = dx(v); }
-const aplica = (v, r) => { Object.assign(v, { ...r, titulo: r.titulo || v.titulo, portada: r.portada[0] ? r.portada : v.portada, conf: {}, hecho: {}, fondo: undefined }); guarda(); };
+const aplica = (v, r) => { Object.assign(v, { ...r, titulo: r.titulo || v.titulo, portada: r.portada[0] ? r.portada : v.portada, datos: r.datos || [], ojo: r.ojo || [], conf: {}, hecho: {}, fondo: undefined }); guarda(); };
 
 export const acciones = {
   listo(v, d, ir) { const p = d.paso; v.hecho[p] = !v.hecho[p]; guarda(); if (v.hecho[p]) { const n = PASOS[PASOS.findIndex(x => x[0] === p) + 1][0]; ir(`#/video/${v.id}/${n}`); } else ir(); },
@@ -107,6 +110,7 @@ export const acciones = {
   'quita-fuente'(v, d, ir) { v.fuentes.splice(d.i, 1); guarda(); ir(); },
   'quita-bloque'(v, d, ir) { if (v.bloques[d.i].x && !confirm('¿Quitar este bloque del guion?')) return; v.bloques.splice(d.i, 1); v.fondo = undefined; guarda(); ir(); },
   'mas-bloque'(v, d, ir) { v.bloques.splice(-1, 0, { t: 'Nudo', x: '', f: '' }); guarda(); ir(); },
+  restaura(v, d, ir) { if (!confirm('¿Descartar tus cambios y volver al guion original?')) return; restaura(v); ir(); aviso('Guion original de vuelta.'); },
   gancho(v, d, ir) { const a = v.bloques[0].x; v.bloques[0].x = v.otros[d.i]; a ? v.otros[d.i] = a : v.otros.splice(d.i, 1); guarda(); ir(); aviso('Gancho cambiado. El anterior quedó en la lista.'); },
   'copia-guion': v => copia(texto(v), 'Guion copiado'),
   'copia-post': v => copia(`${v.caption}\n\n${v.tags}`, 'Texto copiado'),

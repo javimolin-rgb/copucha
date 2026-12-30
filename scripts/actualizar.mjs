@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { GUIONES } from '../js/guiones.js';
 import { buscarFotos } from '../js/fotos.js';
 const espera = ms => new Promise(r => setTimeout(r, ms));
-const UA = { 'User-Agent': 'copucha-radar/1.0' };
+const UA = { 'User-Agent': 'photo-news-fetcher/1.0' };
 const pide = async u => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`${r.status} ${u}`); return r; };
 const limpio = s => (s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&').trim();
 const tag = (x, t) => limpio(x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`))?.[1]);
@@ -42,13 +42,13 @@ console.log('radar', radar.noticias.length, radar.tendencias.length, radar.wikip
 if (!process.argv.includes('--sin-fotos')) {
   const fotos = await lee('data/fotos.json'); let fallas = 0;
   const pedidas = [...new Set(GUIONES.flatMap(g => g.bloques.map(b => b.f)).filter(Boolean))];
-  const fin = Date.now() + 13 * 60e3; // lo que no alcance hoy queda para mañana
+  const fin = Date.now() + 13 * 60e3; // lo que no alcance hoy queda para mañana. Si solo falla Openverse, se sigue de largo
   for (const q of pedidas) {
     if (fotos[q]?.length) continue;
     while (Date.now() < fin && fallas < 6) {
-      try { fotos[q] = (await buscarFotos(q, UA)).slice(0, 12); fallas = 0; break; } catch (e) { fallas++; console.warn(q, e.message); await espera(65e3); }
+      try { fotos[q] = (await buscarFotos(q, UA)).slice(0, 16); fallas = 0; break; } catch (e) { console.warn(q, e.message); if (!e.message.includes('Wikimedia')) break; fallas++; await espera(30e3); }
     }
-    await espera(4500);
+    await espera(2500);
     if (Date.now() > fin || fallas > 5) break;
   }
   await writeFile('data/fotos.json', JSON.stringify(fotos));

@@ -3,7 +3,8 @@ const txt = h => (h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replac
 async function commons(q, headers) {
   const u = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action:'query', format:'json', origin:'*', generator:'search', gsrnamespace:6, gsrlimit:24, gsrsearch:`${q} filetype:bitmap`, prop:'imageinfo', iiprop:'url|size|extmetadata', iiurlwidth:480, iiextmetadatafilter:'Artist|LicenseShortName' });
   const r = await fetch(u, { headers }); if (!r.ok) throw new Error('Wikimedia ' + r.status);
-  return Object.values((await r.json()).query?.pages || {}).sort((a, b) => a.index - b.index).filter(p => p.imageinfo?.[0]?.width > 500).map(p => { const i = p.imageinfo[0], m = i.extmetadata || {};
+  const j = await r.json(); if (j.error) throw new Error('Wikimedia ' + j.error.code);
+  return Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index).filter(p => p.imageinfo?.[0]?.width > 500).map(p => { const i = p.imageinfo[0], m = i.extmetadata || {};
     return { m: i.thumburl, g: i.width > 2000 ? i.thumburl.replace(/\/\d+px-/, '/1280px-') : i.url, p: i.descriptionurl, a: txt(m.Artist?.value).slice(0, 70) || 'Autor en la página', l: txt(m.LicenseShortName?.value) || 'Ver licencia', t: p.title.replace(/^File:|\.\w+$/g, '') }; });
 }
 async function openverse(q, headers) {

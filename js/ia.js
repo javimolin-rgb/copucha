@@ -1,7 +1,8 @@
-import { SERIES } from './store.js';
+import { SERIES, estado } from './store.js';
+import { quien } from './nombres.js';
 export function pedido(v) {
   const largo = { gran:'260 a 320 palabras (unos 75 a 95 segundos)', chiclito:'80 a 110 palabras (unos 30 segundos)', revento:'300 a 360 palabras, con 4 noticias de los últimos 7 días' }[v.serie];
-  return `Eres guionista de "Copucha Pop", una cuenta chilena de TikTok e Instagram que cuenta historias de cultura pop a cámara, con fotos de fondo (pantalla verde).
+  return `Escribes los guiones de @${quien(estado().usuario).u}, la cuenta personal de alguien de Chile en TikTok e Instagram que cuenta historias de cultura pop a cámara, con fotos de fondo (pantalla verde).
 
 TEMA: ${v.titulo || '(sin título)'}
 SERIE: ${SERIES[v.serie]}
@@ -13,7 +14,7 @@ ESCRIBE un guion de ${largo}, para leer en voz alta, en español de Chile suave:
 
 ESTRUCTURA, un bloque por foto (7 a 10 bloques):
 - Gancho: una pregunta que ponga a quien mira en el lugar del protagonista ("¿Te imaginas que…? Le pasó a…"), o "¿Me creerías si te digo que…?", o "¿Te acuerdas de…?". Menos de 8 segundos.
-- Entrada: "Esto es Copucha Pop, y hoy la copucha es…".
+- Entrada: "${quien(estado().usuario).saludo} es la de…".
 - Contexto: año y lugar concretos.
 - Nudo: 2 o 3 bloques; cada uno abre una pregunta nueva. Detalles específicos (edades, fechas, citas).
 - Giro: donde todo cambia.
@@ -22,14 +23,15 @@ ESTRUCTURA, un bloque por foto (7 a 10 bloques):
 No uses muletillas de otras cuentas ("no tiene que imaginarse nada", "are you ready", "let's go").
 
 RESPONDE SOLO con este JSON, sin texto alrededor:
-{"titulo":"","portada":["LÍNEA CORTA","segunda línea"],"otros":["gancho alternativo 1","gancho alternativo 2"],"bloques":[{"t":"Gancho","x":"texto","f":"búsqueda de foto, 2 a 4 palabras, nombre de la persona o lugar"}],"fuentes":[["Medio: título","https://…"]],"revisar":["dato que conviene confirmar antes de grabar"],"caption":"en minúsculas, con pregunta","tags":"#copuchapop #…"}`;
+{"titulo":"","portada":["LÍNEA CORTA","segunda línea"],"otros":["gancho alternativo 1","gancho alternativo 2"],"bloques":[{"t":"Gancho","x":"texto","f":"búsqueda de foto, 2 a 4 palabras, nombre de la persona o lugar"}],"fuentes":[["Medio: título","https://…"]],"datos":[["hecho comprobado que usa el guion",0]],"ojo":["en qué no coinciden las fuentes y cómo decirlo"],"revisar":["dato que conviene confirmar antes de grabar"],"caption":"en minúsculas, con pregunta","tags":"#copucha #…"}
+En "datos", el número es la posición de su fuente en "fuentes", desde 0.`;
 }
 export function lee(txt) {
   const a = txt.indexOf('{'), z = txt.lastIndexOf('}'); if (a < 0 || z < a) throw new Error('No encontré el guion en esa respuesta. Copia la respuesta completa de Claude.');
   let j; try { j = JSON.parse(txt.slice(a, z + 1)); } catch { throw new Error('La respuesta llegó cortada. Pídele a Claude que la repita completa.'); }
   if (!Array.isArray(j.bloques) || !j.bloques.length) throw new Error('La respuesta no trae bloques de guion.');
   const s = x => typeof x === 'string' ? x : '', l = x => Array.isArray(x) ? x : [];
-  return { titulo: s(j.titulo), portada: [s(l(j.portada)[0]), s(l(j.portada)[1])], otros: l(j.otros).map(s).filter(Boolean), bloques: j.bloques.map(b => ({ t: s(b?.t) || 'Nudo', x: s(b?.x), f: s(b?.f) })), fuentes: l(j.fuentes).map(f => [s(f?.[0]) || s(f?.[1]), s(f?.[1])]).filter(f => /^https?:\/\//.test(f[1])), revisar: l(j.revisar).map(s).filter(Boolean), caption: s(j.caption), tags: s(j.tags) };
+  return { titulo: s(j.titulo), portada: [s(l(j.portada)[0]), s(l(j.portada)[1])], otros: l(j.otros).map(s).filter(Boolean), bloques: j.bloques.map(b => ({ t: s(b?.t) || 'Nudo', x: s(b?.x), f: s(b?.f) })), fuentes: l(j.fuentes).map(f => [s(f?.[0]) || s(f?.[1]), s(f?.[1])]).filter(f => /^https?:\/\//.test(f[1])), datos: l(j.datos).filter(d => s(d?.[0])).map(d => [d[0], Number.isInteger(d[1]) ? d[1] : -1]), ojo: l(j.ojo).map(s).filter(Boolean), revisar: l(j.revisar).map(s).filter(Boolean), caption: s(j.caption), tags: s(j.tags) };
 }
 export async function escribe(v, clave, avisa) {
   const { default: Anthropic } = await import('./anthropic.js');
