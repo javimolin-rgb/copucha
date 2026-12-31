@@ -42,8 +42,18 @@ function alDia(e) {
   for (const v of e.videos) if (!v.hecho.publicar) for (const b of v.bloques) b.x = saluda(b.x, 'javicopucha');
   return alDia({ ...e, v: 3, usuario: 'javicopucha', nombre: e.nombre || 'Javi' });
 }
+// Las ideas que se abrieron cuando aún no tenían guion reciben el suyo. Lo que ya se escribió ahí no se toca.
+function llena(e) {
+  e.videos = e.videos.flatMap(v => {
+    const g = v.id.startsWith('i-') && GUIONES.find(g => 'i-' + g.id === v.id);
+    if (!g || v.hecho.publicar || v.fuentes?.length || v.bloques.slice(2).some(b => b.x.trim() || b.img)) return [v];
+    if (e.videos.some(o => o.id === g.id)) return [];
+    const n = renueva(v, g); for (const b of n.bloques) b.x = saluda(b.x, e.usuario); return [n];
+  });
+  return e;
+}
 let S; try { S = JSON.parse(localStorage.getItem(K)); } catch {}
-S = S?.videos ? alDia(S) : semilla();
+S = S?.videos ? llena(alDia(S)) : semilla();
 let malo = false, reloj;
 export const estado = () => S;
 export function guarda(ya) { clearTimeout(reloj); const g = () => { try { localStorage.setItem(K, JSON.stringify(S)); malo = false; } catch { if (!malo) dispatchEvent(new CustomEvent('sin-espacio')); malo = true; } }; ya ? g() : reloj = setTimeout(g, 250); }
@@ -56,7 +66,7 @@ export const segundos = v => Math.round(v.bloques.reduce((n, b) => n + palabras(
 export const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`; };
 export const suma = (f, n) => { const [a, m, d] = f.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10); };
 export const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-export function importa(j) { const d = JSON.parse(j); if (!Array.isArray(d.videos) || !d.videos.every(v => typeof v.id === 'string' && Array.isArray(v.bloques) && v.hecho)) throw new Error('Ese archivo no es un respaldo de esta plataforma.'); S = alDia({ ...semilla(), ...d, v: d.v || 1 }); guarda(true); }
+export function importa(j) { const d = JSON.parse(j); if (!Array.isArray(d.videos) || !d.videos.every(v => typeof v.id === 'string' && Array.isArray(v.bloques) && v.hecho)) throw new Error('Ese archivo no es un respaldo de esta plataforma.'); S = llena(alDia({ ...semilla(), ...d, v: d.v || 1 })); guarda(true); }
 export const reinicia = () => { S = semilla(); guarda(true); };
 export const clave = { get: () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } }, set: k => k ? localStorage.setItem(KEY, k) : localStorage.removeItem(KEY) };
 

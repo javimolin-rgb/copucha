@@ -1,4 +1,5 @@
 import { ELEGIDAS } from './elegidas.js';
+import { BANCO } from './banco.js';
 // Guiones listos para grabar. Bloque: [tipo, texto, búsqueda de foto]
 // datos: lo comprobado, [dato, número de fuente]. ojo: dónde no coinciden las fuentes y cómo decirlo.
 const B = (t, x, f) => ({ t, x, f });
@@ -337,6 +338,7 @@ const L = [
   ojo:['«Como mil» invitados: es un cálculo de la prensa, no una cifra oficial.'],
   caption:'las 4 copuchas que reventaron 2026 🫧 ¿cuál fue la más fuerte: 1, 2, 3 o 4?', tags:'#revento #copucha #farandula #taylorswift #culturapop' },
 ];
+L.push(...BANCO.map(g => ({ ...g, bloques: g.bloques.map(b => B(...b)) })));
 L.forEach(g => { g.revisar = []; const e = ELEGIDAS[g.id]; if (!e) return; g.bloques.forEach((b, i) => { if (e.f[i]) b.img = e.f[i]; }); Object.assign(g, e.v); });
 export const GUIONES = L;
 

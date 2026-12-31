@@ -1,5 +1,7 @@
 // [id, título, gancho, categoría, potencial [lo conocen todos, drama humano, hay fotos, tiene giro] 1–3, qué investigar]
-export const CATS = { tele:'Teleseries', infancia:'Tu infancia', musica:'Música', parejas:'Parejas y peleas', chile:'Chile', rodaje:'Detrás de cámara' };
+// Las peleas van primero en la lista. Son una vista aparte: cada una conserva además su categoría.
+export const PELEAS = new Set(['timbiriche','durcal','lindsayhilary','parispaz','prisioneros','spice','dirtydancing','casiangeles','shakirantonio','culkin','bsb','britneyjustin']);
+export const CATS = { peleas:'Peleas', tele:'Teleseries', infancia:'Tu infancia', musica:'Música', parejas:'Parejas', chile:'Chile', rodaje:'Detrás de cámara' };
 export const IDEAS = [
 ['rbd','RBD: la banda que nació en una teleserie','¿Te imaginas que te contraten para actuar de banda y que terminen llenando estadios de verdad?','tele',[3,3,3,2],'De Rebelde a RBD, la gira mundial y por qué se separaron en 2009'],
 ['rebeldeway','Rebelde Way: la original','¿Sabías que Rebelde es la copia, y que la original terminó peor?','tele',[2,2,2,2],'Erreway, Cris Morena, venta del formato a México'],
