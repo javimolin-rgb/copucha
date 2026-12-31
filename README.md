@@ -7,9 +7,9 @@ Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. 
 ## Qué trae
 
 - **Inicio:** el próximo video y la lista para partir.
-- **Ideas:** 42 historias por investigar, el radar de farándula del día y fórmulas de gancho.
-- **Videos:** cada video en seis pasos: historia, guion, fotos, grabar, portada y publicar. Hay 19 guiones listos, cada uno con sus datos, fuentes, fotos y portada.
-- **Plan:** ocho semanas, del 4 de enero al Festival de Viña 2027.
+- **Ideas:** 48 historias con guion listo (24 son peleas), el radar de farándula del día y fórmulas de gancho.
+- **Videos:** cada video en seis pasos: historia, guion, fotos, grabar, portada y publicar. Hay 62 guiones listos, cada uno con sus datos, fuentes, fotos y portada.
+- **Plan:** doce semanas desde el 4 de enero, con una pelea cada viernes y dos semanas para el Festival de Viña 2027.
 - **Estudio:** qué le funciona al perfil de referencia, con 3.293 publicaciones medidas.
 - **Marca:** logo, colores, letras, voz, bios, archivos y otros nombres de usuario por si el elegido está tomado (al cambiarlo cambia todo lo demás).
 

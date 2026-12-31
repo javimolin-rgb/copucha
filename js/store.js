@@ -2,6 +2,9 @@ import { GUIONES, REVENTO, VACIO } from './guiones.js';
 import { quien, saluda } from './nombres.js';
 const K = 'copucha.v1', KEY = 'copucha.clave';
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+export const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`; };
+export const suma = (f, n) => { const [a, m, d] = f.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10); };
+export const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const copia = o => JSON.parse(JSON.stringify(o));
 export const SERIES = { gran:'La gran copucha', revento:'Reventó', chiclito:'Chiclito' };
 export const PASOS = [['historia','Historia'],['guion','Guion'],['fotos','Fotos'],['grabar','Grabar'],['portada','Portada'],['publicar','Publicar']];
@@ -10,9 +13,12 @@ export const deIdea = (i, fecha = '') => { const v = nuevo(VACIO, { id: 'i-' + i
 const LISTO = g => ({ historia: true, guion: true, ...(g.bloques.every(b => b.img) ? { fotos: true } : {}), ...(g.fondo != null ? { portada: true } : {}) });
 export const deGuion = (id, extra = {}) => { const g = GUIONES.find(g => g.id === id); if (!g) return; const v = nuevo(g, { hecho: LISTO(g), ...extra }); for (const b of v.bloques) b.x = saluda(b.x, S?.usuario); return v; };
 // [fecha, id, fija]: los de Viña no se mueven porque dependen del festival
-const FECHAS = [['2027-01-04','betty'],['2027-01-06','titanic'],['2027-01-08','floricienta'],['2027-01-11','r-1'],['2027-01-13','shakira'],['2027-01-15','quico'],['2027-01-20','friends'],['2027-01-22','pascal'],['2027-01-27','monlaferte'],['2027-01-29','selena'],['2027-02-03','harrypotter'],['2027-02-05','britneyjustin'],['2027-02-10','piscinazo',1],['2027-02-12','monstruo',1],['2027-02-17','reik',1],['2027-02-19','pausini',1],['2027-02-24','laley',1],['2027-02-26','jihyo',1],['2027-02-27','arjona',1]];
+// Una pelea cada viernes; el miércoles, algo más liviano. En las dos semanas de Viña manda el Festival.
+const FECHAS = [['2027-01-04','betty'],['2027-01-06','titanic'],['2027-01-08','timbiriche'],['2027-01-11','r-1'],['2027-01-13','quico'],['2027-01-15','mekano'],['2027-01-20','shakira'],['2027-01-22','lindsayhilary'],['2027-01-27','floricienta'],['2027-01-29','prisioneros'],['2027-02-03','harrypotter'],['2027-02-05','britneyjustin'],['2027-02-10','piscinazo',1],['2027-02-12','casiangeles'],['2027-02-17','reik',1],['2027-02-19','pausini',1],['2027-02-20','monstruo',1],['2027-02-24','laley',1],['2027-02-26','jihyo',1],['2027-02-27','arjona',1],['2027-03-03','friends'],['2027-03-05','josejose'],['2027-03-10','pascal'],['2027-03-12','yingo'],['2027-03-17','monlaferte'],['2027-03-19','satc'],['2027-03-24','selena'],['2027-03-26','oasis']];
+// Dónde estaban en el calendario anterior (v4) los que cambiaron de fecha.
+const ANTES = { floricienta:'2027-01-08', shakira:'2027-01-13', quico:'2027-01-15', friends:'2027-01-20', pascal:'2027-01-22', monlaferte:'2027-01-27', selena:'2027-01-29', monstruo:'2027-02-12' };
 const LUNES = ['2027-01-18','2027-01-25','2027-02-01','2027-02-08','2027-02-15','2027-02-22'];
-const semilla = () => ({ v: 4, inicio: '2027-01-04', usuario: 'javicopucha', nombre: 'Javi', checks: {}, videos: [
+const semilla = () => ({ v: 5, inicio: '2027-01-04', usuario: 'javicopucha', nombre: 'Javi', checks: {}, videos: [
   ...FECHAS.map(([f, id, fijo]) => deGuion(id, { fecha: f, fijo: !!fijo })),
   ...LUNES.map((f, n) => nuevo(REVENTO, { id: 'r-' + (n + 2), fecha: f, titulo: `Reventó: semana del ${+f.slice(8)} de ${f[6] === '1' ? 'enero' : 'febrero'}` }))] });
 // Huella de los guiones de la primera versión: si el texto guardado calza, nadie lo tocó y se puede cambiar por el nuevo.
@@ -31,9 +37,24 @@ function alarga(v) {
   for (const k of ['titulo', 'portada', 'caption', 'tags', 'estilo', 'zoom', 'alto']) if (v[k] !== undefined) n[k] = v[k];
   return { ...n, fondo: v.fondo != null && i >= 0 ? i : g.fondo };
 }
+// v5: calendario con más peleas. Mueve solo lo que sigue en su fecha original y no está grabado ni publicado, y agrega las peleas que faltan.
+function reordena(e) {
+  const n = dias('2027-01-04', e.inicio || '2027-01-04') || 0, H = hoy(), corre = (f, fijo) => fijo ? f : suma(f, n), nuevas = [];
+  const plan = FECHAS.map(([f, id, fijo]) => ({ id, f: corre(f, fijo), era: ANTES[id] && corre(ANTES[id], fijo) }));
+  const sinFecha = ['timbiriche','mekano','lindsayhilary','prisioneros','casiangeles','josejose','yingo','satc','oasis'];
+  for (const { id, f, era } of plan) {
+    const v = e.videos.find(v => v.id === id), pelea = sinFecha.includes(id); if (f < H) continue;
+    if (v) { if (!v.hecho.publicar && !v.hecho.grabar && (era && v.fecha === era || pelea && !v.fecha)) v.fecha = f; }
+    else if (pelea) nuevas.push(deGuion(id, { fecha: f, fijo: false }));
+  }
+  for (const v of nuevas) for (const b of v.bloques) b.x = saluda(b.x, e.usuario);
+  for (const v of e.videos) if (v.id === 'monstruo' && !v.hecho.publicar) for (const b of v.bloques) b.x = b.x.replace('En diez días el Monstruo despierta', 'En unos días el Monstruo despierta');
+  return { ...e, v: 5, videos: [...e.videos, ...nuevas] };
+}
 function alDia(e) {
-  if (e.v >= 4) return e;
-  if (e.v >= 3) { e = { ...e, v: 4, videos: e.videos.map(alarga) }; for (const v of e.videos) if (!v.hecho.publicar) for (const b of v.bloques) b.x = saluda(b.x, e.usuario); return e; }
+  if (e.v >= 5) return e;
+  if (e.v >= 4) return reordena(e);
+  if (e.v >= 3) { e = { ...e, v: 4, videos: e.videos.map(alarga) }; for (const v of e.videos) if (!v.hecho.publicar) for (const b of v.bloques) b.x = saluda(b.x, e.usuario); return alDia(e); }
   if (!(e.v >= 2)) e.videos = e.videos.map(v => {
     const g = GUIONES.find(g => g.id === v.id || 'i-' + g.id === v.id), vacio = v.id.startsWith('i-') && v.bloques.slice(2).every(b => !b.x.trim());
     return g && !v.hecho.publicar && (vacio || huella(v) === V1[v.id]) ? renueva(v, g) : { datos: [], ojo: [], ...v };
@@ -63,9 +84,6 @@ export const avance = v => v.hecho.publicar ? 1 : PASOS.filter(([p]) => v.hecho[
 export const porFecha = () => [...S.videos].sort((a, b) => (a.fecha || '9').localeCompare(b.fecha || '9'));
 export const palabras = t => (t.match(/[\p{L}\d]+/gu) || []).length;
 export const segundos = v => Math.round(v.bloques.reduce((n, b) => n + palabras(b.x), 0) / 210 * 60);
-export const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`; };
-export const suma = (f, n) => { const [a, m, d] = f.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10); };
-export const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 export function importa(j) { const d = JSON.parse(j); if (!Array.isArray(d.videos) || !d.videos.every(v => typeof v.id === 'string' && Array.isArray(v.bloques) && v.hecho)) throw new Error('Ese archivo no es un respaldo de esta plataforma.'); S = llena(alDia({ ...semilla(), ...d, v: d.v || 1 })); guarda(true); }
 export const reinicia = () => { S = semilla(); guarda(true); };
 export const clave = { get: () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } }, set: k => k ? localStorage.setItem(KEY, k) : localStorage.removeItem(KEY) };
