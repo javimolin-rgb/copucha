@@ -6,7 +6,7 @@ import { buscarFotos, mini } from './fotos.js';
 import { ESTILOS, dibuja, carga } from './portada.js';
 import { pedido, lee, escribe } from './ia.js';
 const TIPOS = ['Gancho','Entrada','Contexto','Nudo','Giro','Pop','Cierre'];
-const META = { gran:[105,150], chiclito:[55,80], revento:[105,150] };
+const META = { gran:[145,200], chiclito:[100,135], revento:[145,200] };
 const q = encodeURIComponent, buscado = {}; let cache, propia = {}, ocupado = null;
 const texto = v => v.bloques.map(b => b.x).join('\n\n');
 const vacio = v => v.bloques.reduce((n, b) => n + palabras(b.x), 0) < 60;
@@ -67,7 +67,7 @@ portada: v => `
 publicar: v => `
   <div class="g"><h2>Publicar</h2><label class="l">Texto del post<textarea data-m="caption" rows="3">${h(v.caption)}</textarea></label><label class="l">Hashtags<input data-m="tags" value="${h(v.tags)}"></label>
   <div class="fila"><button class="b" data-a="copia-post">Copiar texto y hashtags</button><button class="b c" data-a="copia-fijado">Copiar comentario para fijar</button></div></div>
-  <div><h3>Antes de apretar publicar</h3>${['El nombre de la persona se escucha y se lee en los primeros 15 segundos','Dura cerca de dos minutos (o de uno, si es un Chiclito)','Subtítulos revisados, nombres bien escritos','Portada elegida','Si es publicidad, está marcada como publicidad','Subido también a Instagram como reel, sin la marca de agua de TikTok'].map((x, i) => `<label class="ch"><input type="checkbox" data-c="p${i}" ${v.conf['p' + i] ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div>
+  <div><h3>Antes de apretar publicar</h3>${['El nombre de la persona se escucha y se lee en los primeros 15 segundos','Dura cerca de tres minutos (o de dos, si es un Chiclito)','Subtítulos revisados, nombres bien escritos','Portada elegida','Si es publicidad, está marcada como publicidad','Subido también a Instagram como reel, sin la marca de agua de TikTok'].map((x, i) => `<label class="ch"><input type="checkbox" data-c="p${i}" ${v.conf['p' + i] ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div>
   <div class="caja"><h3>¿Cómo le fue? Anótalo a las 48 horas</h3><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">${[['vistas','Vistas'],['visto','% promedio visto'],['guard','Guardados'],['comp','Compartidos'],['com','Comentarios'],['seg','Seguidores nuevos']].map(([k, n]) => `<label class="l">${n}<input type="number" min="0" inputmode="decimal" data-m="num.${k}" value="${h(v.num[k] ?? '')}"></label>`).join('')}</div><div id="dx">${dx(v)}</div></div>` };
 const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 0)}`;
 export function dx(v) {
@@ -96,7 +96,7 @@ function mide(v) {
   const m = $('#medida'); if (!m) return; const s = segundos(v), [a, z] = META[v.serie], t = texto(v), g = v.bloques[0]?.x || '', max = z * 1.4;
   let ac = 0, dice = false; for (const b of v.bloques) { if (ac < 16 && (b.t === 'Entrada' || /copucha|esto es/i.test(b.x))) dice = true; ac += palabras(b.x) / 3.5; }
   const R = [[/\?/.test(g), 'El gancho es una pregunta'], [palabras(g) <= 42 && palabras(g) > 4, 'El gancho dura menos de 12 segundos'], [dice || v.serie === 'chiclito', 'Dices de quién se trata antes de los 15 segundos'], [/(19|20)\d\d|años/.test(t), 'Hay un año o lugar concreto'], [v.bloques.some(b => b.t === 'Pop' && palabras(b.x) > 4), 'Hay un momento «Pop»'], [/\?/.test(v.bloques.at(-1)?.x || ''), 'Cierras con una pregunta'], [!/\[/.test(t), 'No quedan espacios por completar']];
-  m.innerHTML = `<div class="g" style="gap:10px"><p><b>${mm(s)}</b> hablando a ritmo normal. Apunta a entre ${a} y ${z} segundos.</p><div class="barra"><em style="left:${a / max * 100}%;width:${(z - a) / max * 100}%"></em><i style="width:${Math.min(100, s / max * 100)}%;opacity:.85"></i></div><ul class="rev g dos" style="gap:0 24px">${R.map(([ok, x]) => `<li class="${ok ? 'si' : ''}"><span>${x}${ok ? '' : ' <span class="s">(falta)</span>'}</span></li>`).join('')}</ul></div>`;
+  m.innerHTML = `<div class="g" style="gap:10px"><p><b>${mm(s)}</b> hablando a ritmo normal. Apunta a entre ${mm(a)} y ${mm(z)}.${s > 180 ? ' Instagram no recomienda Reels de más de 3 minutos a quienes no te siguen: si al grabarlo se pasa, súbelo completo a TikTok y en dos partes a Instagram.' : ''}</p><div class="barra"><em style="left:${a / max * 100}%;width:${(z - a) / max * 100}%"></em><i style="width:${Math.min(100, s / max * 100)}%;opacity:.85"></i></div><ul class="rev g dos" style="gap:0 24px">${R.map(([ok, x]) => `<li class="${ok ? 'si' : ''}"><span>${x}${ok ? '' : ' <span class="s">(falta)</span>'}</span></li>`).join('')}</ul></div>`;
   v.bloques.forEach((b, i) => { const e = $(`[data-seg="${i}"]`); if (e) e.textContent = Math.round(palabras(b.x) / 3.5) + ' s'; });
 }
 export async function monta(v, paso) {

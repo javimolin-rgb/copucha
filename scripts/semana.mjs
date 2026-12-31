@@ -13,8 +13,8 @@ pide(LUNES[g.id], 'id tiene que ser uno de ' + Object.keys(LUNES).join(', ')); p
 for (const k of ['titulo', 'caption', 'tags']) pide(lleno(g[k]), 'falta ' + k);
 pide(Array.isArray(g.portada) && g.portada.length === 2 && g.portada.every(lleno), 'portada son dos textos');
 const b = Array.isArray(g.bloques) ? g.bloques : [], t = b.map(x => x.x).join(' '), n = palabras(t);
-pide(b.length >= 8 && b.length <= 13, 'van de 8 a 13 bloques'); pide(b.every(x => lleno(x.t) && lleno(x.x) && lleno(x.f)), 'cada bloque lleva t, x y f');
-pide(n >= 390 && n <= 500, `el guion tiene ${n} palabras; van de 390 a 500`); pide(!/\[/.test(t), 'quedan corchetes por completar');
+pide(b.length >= 10 && b.length <= 16, 'van de 10 a 16 bloques'); pide(b.every(x => lleno(x.t) && lleno(x.x) && lleno(x.f)), 'cada bloque lleva t, x y f');
+pide(n >= 520 && n <= 680, `el guion tiene ${n} palabras; van de 520 a 680`); pide(!/\[/.test(t), 'quedan corchetes por completar');
 pide(b[0]?.t === 'Gancho' && /\?/.test(b[0].x) && palabras(b[0].x) <= 42, 'parte con un Gancho en pregunta, de hasta 42 palabras'); pide(b.at(-1)?.t === 'Cierre' && /\?/.test(b.at(-1).x), 'termina con un Cierre en pregunta');
 pide(b.some(x => x.t === 'Pop'), 'falta el Pop'); for (const x of b) pide(palabras(x.x) <= 65, 'bloque muy largo: ' + x.x?.slice(0, 40));
 const f = Array.isArray(g.fuentes) ? g.fuentes : [], d = Array.isArray(g.datos) ? g.datos : [];

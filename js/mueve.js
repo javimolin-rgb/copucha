@@ -8,7 +8,16 @@ export const quieta = v => v.fijo || resumen(v) || v.hecho.grabar || v.hecho.pub
 const tipo = v => PELEAS.has(v.id);
 
 // Frases que solo sirven un día. Si la historia sale otro día, se cambia por la segunda, y si vuelve, por la primera.
-export const FRASES = {};
+export const FRASES = {
+  'r-1':{ dias:['2027-01-08','2027-01-09','2027-01-10','2027-01-11','2027-01-12','2027-01-13'], frases:[['Y el próximo lunes, lo que explotó esta semana.','Y los lunes, lo que explotó en la semana.']] },
+  piscinazo:{ dias:['2027-02-08','2027-02-09','2027-02-10','2027-02-11'], frases:[['En dos semanas hay reina nueva, y alguien va a estar mirando esa piscina con susto. ¿A quién quieres ver tirándose este año?','Cada febrero hay reina nueva, y alguien que mira esa piscina con susto. ¿A quién quieres ver tirándose la próxima vez?']] },
+  reik:{ dias:['2027-02-16','2027-02-17','2027-02-18','2027-02-19','2027-02-20'], frases:[['El próximo martes Reik está anunciado en Viña. Y cuando suene esa canción, la Quinta completa va a saber para quién era.','Así que la próxima vez que suene esa canción, ya vas a saber para quién era.']] },
+  pausini:{ dias:['2027-02-16','2027-02-17','2027-02-18','2027-02-19','2027-02-20','2027-02-21'], frases:[['Laura Pausini abre el Festival de Viña este lunes 22 de febrero, por tercera vez. Un día antes de que se cumplan treinta y cuatro años de esa noche en Sanremo. Así que canta fuerte.','Han pasado más de treinta años de esa noche en Sanremo, y todavía la gente la canta con los ojos cerrados. Así que canta fuerte.']] },
+  monstruo:{ dias:['2027-02-15','2027-02-16','2027-02-17','2027-02-18','2027-02-19','2027-02-20','2027-02-21'], frases:[['En unos días el Monstruo despierta de nuevo.','Y cada febrero el Monstruo despierta de nuevo.']] },
+  laley:{ dias:['2027-02-22','2027-02-23','2027-02-24'], frases:[['Y este jueves están anunciados para la noche chilena de Viña. La misma Quinta donde mostraron Invisible,','Acuérdate de esto: en la Quinta Vergara mostraron Invisible,'],['Mira bien ese escenario:','La próxima vez que los veas, mira bien el escenario:']] },
+  jihyo:{ dias:['2027-02-26'], frases:[['la líder de TWICE, que canta hoy en Viña.','la líder de TWICE, uno de los grupos de K-pop más grandes del mundo.'],['Así que si hoy ves el Festival y te preguntas','Así que si la ves cantar y te preguntas'],['Veintiún años de entrenamiento, y su primera noche en Viña es esta.','Son veintiún años en la misma empresa.']] },
+  arjona:{ dias:['2027-02-27'], frases:[['Hoy se cumplen diecisiete años, y hoy también termina Viña.','Han pasado diecisiete años.']] },
+};
 export function ajusta(v) {
   const r = FRASES[v.id]; if (!r) return [];
   const enSuDia = r.dias.includes(v.fecha), cambios = [];

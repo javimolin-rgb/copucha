@@ -9,13 +9,13 @@ Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. 
 - **Inicio:** el próximo video y la lista para partir.
 - **Ideas:** 48 historias con guion listo (24 son peleas), el radar de farándula del día y fórmulas de gancho.
 - **Videos:** cada video en seis pasos: historia, guion, fotos, grabar, portada y publicar. Hay 62 guiones listos, cada uno con sus datos, fuentes, fotos y portada.
-- **Plan:** doce semanas desde el 4 de enero, con una pelea cada viernes y dos semanas para el Festival de Viña 2027.
+- **Plan:** doce semanas desde el 4 de enero, con una pelea cada viernes y dos semanas para el Festival de Viña 2027. Las historias se mueven en un calendario y las demás se acomodan solas (`js/mueve.js`); ahí mismo están las frases que cambian si un guion sale otro día.
 - **Estudio:** qué le funciona al perfil de referencia, con 3.293 publicaciones medidas.
 - **Marca:** logo, colores, letras, voz, bios, archivos y otros nombres de usuario por si el elegido está tomado (al cambiarlo cambia todo lo demás).
 
 ## Los guiones
 
-Están en `js/guiones.js`. Cada uno trae `datos` (lo comprobado, con su fuente) y `ojo` (dónde no coinciden las fuentes y cómo decirlo). Las fotos y portadas elegidas están en `js/elegidas.js`, con autor, licencia y link al original, y los archivos en `fotos/`. Son de Wikimedia Commons y Flickr, todas con licencias que permiten uso comercial dando el crédito.
+Los del calendario están en `js/guiones.js` y los del banco en `js/banco.js`. Las historias grandes duran unos tres minutos y los Chiclitos, dos. Cada uno trae `datos` (lo comprobado, con su fuente) y `ojo` (dónde no coinciden las fuentes y cómo decirlo). Las fotos y portadas elegidas están en `js/elegidas.js`, con autor, licencia y link al original, y los archivos en `fotos/`. Son de Wikimedia Commons y Flickr, todas con licencias que permiten uso comercial dando el crédito.
 
 El resumen de los lunes se escribe con noticias de esa semana. Si `data/semana.json` trae una lista de guiones con los mismos campos y el `id` del lunes (`r-2`, `r-3`…), la plataforma lo carga sola en el calendario.
 
