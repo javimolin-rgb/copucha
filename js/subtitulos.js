@@ -80,6 +80,12 @@ function escucha(a, di) {
   });
 }
 const suelta = () => { equipo.forEach(w => w.terminate()); equipo = []; };
+const esRed = e => /fetch|network|load|abrir el programa/i.test(e.message);
+// Si se corta la conexión mientras baja el programa, espera un poco y prueba de nuevo, hasta tres veces.
+async function insiste(a, di) {
+  for (let n = 1; ; n++) try { return await escucha(a, di); }
+  catch (e) { suelta(); console.warn('Subtítulos, intento', n, e.message); if (n > 2 || !esRed(e)) throw e; di('Se cortó la conexión. Pruebo de nuevo:', 0); await new Promise((ok, no) => { corre = () => no(new Error('cancelado')); setTimeout(ok, n * 2000); }); }
+}
 async function despierta() { try { return await navigator.wakeLock?.request('screen'); } catch {} }
 
 export async function subeVideo(v, file) {
@@ -90,10 +96,10 @@ export async function subeVideo(v, file) {
   if (v.subs) return arma(v);
   vivo[v.id].fase = 'oye'; arma(v); const luz = await despierta();
   try {
-    di(v, 'Sacando el sonido:', .02); const w = await escucha(await audio(file), (q, p) => di(v, q, p)); if (w.length < 2) throw new Error('No escuché ninguna voz en ese video.');
+    di(v, 'Sacando el sonido:', .02); const w = await insiste(await audio(file), (q, p) => di(v, q, p)); if (w.length < 2) throw new Error('No escuché ninguna voz en ese video.');
     const c = calza(w, v.bloques.map(b => b.x).join(' ')), guion = c.some((p, i) => p[0] !== w[i]?.[0]) || c.length !== w.length;
     v.subs = { g: agrupa(c), guion, estilo: ultimo || 'chicle', alto: .66, tam: 1, n: 0 }; guarda(true); aviso('Subtítulos listos. Revísalos antes de crear el video.');
-  } catch (e) { suelta(); vivo[v.id] = e.message === 'cancelado' ? {} : { mal: /memory|alloc|oom/i.test(e.message) ? 'Este aparato se quedó sin memoria. Cierra otras pestañas o prueba en un computador.' : /fetch|network|load/i.test(e.message) ? 'No pude bajar el programa que escucha. Revisa tu conexión y prueba de nuevo.' : e.message }; }
+  } catch (e) { suelta(); vivo[v.id] = e.message === 'cancelado' ? {} : { mal: /memory|alloc|oom/i.test(e.message) ? 'Este aparato se quedó sin memoria. Cierra otras pestañas o prueba en un computador.' : esRed(e) ? 'No pude bajar el programa que escucha. Revisa tu conexión y prueba de nuevo.' : e.message }; }
   finally { corre = null; delete vivo[v.id].fase; luz?.release?.(); arma(v); if (v.subs) caja(v)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 }
 
