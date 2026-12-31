@@ -149,4 +149,7 @@ function prompter(v) {
   p.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); pp.click(); } }; d.showModal(); p.focus();
 }
 // Si una miniatura falla, prueba con la foto original; si tampoco abre, la saca de la grilla.
-document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.dataset.g) return; if (i.dataset.g !== i.src && !i.dataset.r) { i.dataset.r = 1; i.src = i.dataset.g; } else i.closest('button').hidden = true; }, true);
+// Si una foto propia todavía no está en el sitio, muestra la grande y, si tampoco está, la original.
+document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG') return; const c = i.src.match(/\/fotos\/(m\/)?([^/?]+)$/);
+  if (c) { i.src = c[1] ? i.src.replace('/fotos/m/', '/fotos/') : Object.values(ELEGIDAS).flatMap(e => e.f).find(f => f.g === 'fotos/' + c[2])?.o || 'marca/avatar.png'; return; }
+  if (!i.dataset.g) return; if (i.dataset.g !== i.src && !i.dataset.r) { i.dataset.r = 1; i.src = i.dataset.g; } else i.closest('button').hidden = true; }, true);
