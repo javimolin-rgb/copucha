@@ -16,7 +16,7 @@ export function taller(id, paso) {
   const v = video(id); if (!v) return `<section class="z"><div class="cab"><h1>Ese video ya no está</h1><p><a href="#/videos">Ver todos tus videos</a></p></div></section>`;
   paso = PASOS.some(p => p[0] === paso) ? paso : PASOS.find(([p]) => !v.hecho[p])?.[0] || 'publicar';
   return `<section class="z" data-video="${h(id)}" data-paso="${paso}">
-  <div class="fila" style="margin-bottom:8px"><a href="#/videos">Videos</a><select data-m="serie" aria-label="Serie" style="width:auto">${Object.entries(SERIES).map(([k, n]) => `<option value="${k}" ${v.serie === k ? 'selected' : ''}>${n}</option>`)}</select><input type="date" data-m="fecha" value="${h(v.fecha)}" aria-label="Fecha de publicación" style="width:auto"></div>
+  <div class="fila" style="margin-bottom:8px"><a href="#/videos">Videos</a><select data-m="serie" aria-label="Serie" style="width:auto">${Object.entries(SERIES).map(([k, n]) => `<option value="${k}" ${v.serie === k ? 'selected' : ''}>${n}</option>`)}</select><input type="date" id="mifecha" value="${h(v.fecha)}" aria-label="Fecha de publicación" style="width:auto"></div>
   <textarea class="tit-in" data-m="titulo" rows="1" aria-label="Título" placeholder="¿De quién es la copucha?">${h(v.titulo)}</textarea>
   <nav class="pasos" aria-label="Pasos">${PASOS.map(([p, n]) => `<a href="#/video/${h(id)}/${p}" ${p === paso ? 'aria-current="step"' : ''}><i class="${v.hecho[p] ? 'on' : ''}"></i>${n}</a>`).join('')}</nav>
   <div class="taller" style="margin-top:22px"><div class="g" style="gap:30px">${V[paso](v)}</div>
