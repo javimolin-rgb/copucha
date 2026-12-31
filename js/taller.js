@@ -3,8 +3,9 @@ import { video, avance, guarda, PASOS, SERIES, segundos, palabras, clave, estado
 import { ELEGIDAS } from './elegidas.js';
 import { copu, pop } from './copu.js';
 import { buscarFotos, mini } from './fotos.js';
-import { ESTILOS, dibuja, carga } from './portada.js';
+import { ESTILOS, portadaDe, carga } from './portada.js';
 import { pedido, lee, escribe } from './ia.js';
+import { vistaSubs, montaSubs, cambiaSubs, accionesSubs } from './subtitulos.js';
 const TIPOS = ['Gancho','Entrada','Contexto','Nudo','Giro','Pop','Cierre'];
 const META = { gran:[145,200], chiclito:[100,135], revento:[145,200] };
 const q = encodeURIComponent, buscado = {}; let cache, propia = {}, ocupado = null;
@@ -20,7 +21,7 @@ export function taller(id, paso) {
   <textarea class="tit-in" data-m="titulo" rows="1" aria-label="Título" placeholder="¿De quién es la copucha?">${h(v.titulo)}</textarea>
   <nav class="pasos" aria-label="Pasos">${PASOS.map(([p, n]) => `<a href="#/video/${h(id)}/${p}" ${p === paso ? 'aria-current="step"' : ''}><i class="${v.hecho[p] ? 'on' : ''}"></i>${n}</a>`).join('')}</nav>
   <div class="taller" style="margin-top:22px"><div class="g" style="gap:30px">${V[paso](v)}</div>
-  <aside class="lado">${copu(avance(v))}<h3>${v.hecho.publicar ? '¡Reventó!' : `${Math.round(avance(v) * 6)} de 6 pasos`}</h3><p class="s">${v.hecho.publicar ? 'Este video ya está publicado.' : 'El globo se infla con cada paso y revienta cuando publicas.'}</p>
+  <aside class="lado">${copu(avance(v))}<h3>${v.hecho.publicar ? '¡Reventó!' : `${Math.round(avance(v) * PASOS.length)} de ${PASOS.length} pasos`}</h3><p class="s">${v.hecho.publicar ? 'Este video ya está publicado.' : 'El globo se infla con cada paso y revienta cuando publicas.'}</p>
   <button class="b ${v.hecho[paso] ? 'c' : ''}" data-a="${paso === 'publicar' ? 'publicado' : 'listo'}">${v.hecho[paso] ? 'Marcar como pendiente' : paso === 'publicar' ? 'Ya lo publiqué' : 'Listo, siguiente paso'}</button></aside></div></section>`;
 }
 const V = {
@@ -54,9 +55,10 @@ fotos: v => `
 grabar: v => { let t = 0; return `
   <div class="g"><h2>A grabar</h2><p>Lee en voz alta una vez, sin cámara. Después graba por bloques: si te equivocas, repites solo ese.</p><div><button class="b" data-a="prompter">Abrir teleprompter</button></div></div>
   <div class="tabla"><table><thead><tr><th>Minuto</th><th>Bloque</th><th>De fondo</th></tr></thead><tbody>${v.bloques.map(b => { const s = Math.round(palabras(b.x) / 210 * 60), de = t; t += s; return `<tr><td style="white-space:nowrap">${mm(de)}–${mm(t)}</td><td><b>${h(b.t)}</b><br><span class="s">${h(b.x.slice(0, 70))}…</span></td><td>${b.img ? `<img src="${url(mini(b.img))}" alt="" width="60" loading="lazy" style="border-radius:8px">` : h(b.f)}</td></tr>`; }).join('')}</tbody></table></div>
-  <div class="g"><h3>Cómo armarlo en TikTok</h3><ol class="dicho">${['Descarga las fotos elegidas: quedan numeradas en el orden del guion.','En la cámara de TikTok: Efectos, busca «Pantalla verde», y elige la primera foto.','Achícate y ponte abajo a un lado, para que la cara de la persona se vea completa.','Graba el bloque, pausa, cambia la foto, graba el siguiente.','Corta todos los silencios. Si respiras entre frases, eso también se va.','Activa subtítulos automáticos y corrige los nombres propios.','Pon el título del video arriba durante los primeros segundos.','En el bloque «Pop», agrega el sonido de pop de tu marca, salvo en historias tristes.'].map(x => `<li>${x}</li>`).join('')}</ol></div>`; },
+  <div class="g"><h3>Cómo armarlo en TikTok</h3><ol class="dicho">${['Descarga las fotos elegidas: quedan numeradas en el orden del guion.','En la cámara de TikTok: Efectos, busca «Pantalla verde», y elige la primera foto.','Achícate y ponte abajo a un lado, para que la cara de la persona se vea completa.','Graba el bloque, pausa, cambia la foto, graba el siguiente.','Corta todos los silencios. Si respiras entre frases, eso también se va.','Pon el título del video arriba durante los primeros segundos.','En el bloque «Pop», agrega el sonido de pop de tu marca, salvo en historias tristes.','Guarda el video en tu teléfono sin publicarlo y sin subtítulos: los pones en el paso que sigue, con tus letras y colores.'].map(x => `<li>${x}</li>`).join('')}</ol></div>`; },
+subtitulos: vistaSubs,
 portada: v => `
-  <div class="g"><h2>La portada</h2><p>Alguien que entra a tu perfil decide en dos segundos. Nombre grande, cara grande.</p></div>
+  <div class="g"><h2>La portada</h2><p>Alguien que entra a tu perfil decide en dos segundos. Siempre una foto, una cara grande y el nombre grande.</p></div>
   <div class="fila" style="align-items:flex-start;gap:32px"><canvas class="port" id="port" width="1080" height="1920" role="img" aria-label="Vista previa de la portada"></canvas>
   <div class="g crece"><label class="l">Línea grande<input data-m="portada.0" value="${h(v.portada[0])}"></label><label class="l">Línea chica<input data-m="portada.1" value="${h(v.portada[1])}"></label>
   <div class="chips" role="group" aria-label="Color">${Object.entries(ESTILOS).map(([k, n]) => `<button data-a="estilo" data-i="${k}" aria-pressed="${(v.estilo || 'rosa') === k}">${n}</button>`).join('')}</div>
@@ -88,9 +90,8 @@ async function busca(v, i) {
   catch (e) { if (c.isConnected) c.innerHTML = `<p class="s" style="grid-column:1/-1">El buscador de fotos no respondió (${h(e.message)}). Espera un minuto y repite, o usa los links de abajo.</p>`; }
 }
 async function pinta(v) {
-  const c = $('#port'); if (!c) return; let foto = propia[v.id], b = v.bloques[v.fondo]?.img;
-  if (!foto && b) try { foto = await carga(b.g); } catch { try { foto = await carga(mini(b)); } catch { aviso('Esa foto no se deja usar en la portada. Descárgala y súbela tú.'); } }
-  if (c.isConnected) await dibuja(c, { l1: v.portada[0], l2: v.portada[1], serie: SERIES[v.serie].toLowerCase(), estilo: v.estilo, foto, zoom: +v.zoom || 1, y: +(v.alto ?? .3) });
+  const c = $('#port'); if (!c) return; const t = document.createElement('canvas'), hay = await portadaDe(t, v, SERIES[v.serie], propia[v.id]);
+  if (!c.isConnected) return hay; c.width = 1080; c.height = 1920; c.getContext('2d').drawImage(t, 0, 0); if (!hay && v.fondo != null) aviso('Esa foto no se deja usar en la portada. Descárgala y súbela tú.'); return hay;
 }
 function mide(v) {
   const m = $('#medida'); if (!m) return; const s = segundos(v), [a, z] = META[v.serie], t = texto(v), g = v.bloques[0]?.x || '', max = z * 1.4;
@@ -100,13 +101,13 @@ function mide(v) {
   v.bloques.forEach((b, i) => { const e = $(`[data-seg="${i}"]`); if (e) e.textContent = Math.round(palabras(b.x) / 3.5) + ' s'; });
 }
 export async function monta(v, paso) {
-  if (paso === 'guion') mide(v); if (paso === 'portada') pinta(v);
+  if (paso === 'guion') mide(v); if (paso === 'portada') pinta(v); if (paso === 'subtitulos') montaSubs(v);
   if (paso === 'fotos' && !cache) { cache = await datos('fotos') || {}; v.bloques.forEach((b, i) => { const c = $('#fotos-' + i); if (c) c.innerHTML = rejilla(v, i); }); }
 }
-export function cambia(v, m) { if (m.startsWith('bloques') || m === 'serie') mide(v); if (/^(portada|zoom|alto|serie)/.test(m)) pinta(v); if (m.startsWith('num')) $('#dx').innerHTML = dx(v); }
+export function cambia(v, m) { if (m.startsWith('subs')) return cambiaSubs(v); if (m.startsWith('bloques') || m === 'serie') mide(v); if (/^(portada|zoom|alto|serie)/.test(m)) pinta(v); if (m.startsWith('num')) $('#dx').innerHTML = dx(v); }
 const aplica = (v, r) => { Object.assign(v, { ...r, titulo: r.titulo || v.titulo, portada: r.portada[0] ? r.portada : v.portada, datos: r.datos || [], ojo: r.ojo || [], conf: {}, hecho: {}, fondo: undefined }); guarda(); };
 
-export const acciones = {
+export const acciones = { ...accionesSubs,
   listo(v, d, ir) { const p = d.paso; v.hecho[p] = !v.hecho[p]; guarda(); if (v.hecho[p]) { const n = PASOS[PASOS.findIndex(x => x[0] === p) + 1][0]; ir(`#/video/${v.id}/${n}`); } else ir(); },
   publicado(v, d, ir) { v.hecho.publicar = !v.hecho.publicar; guarda(); const g = $('.lado .globo'); if (v.hecho.publicar) { pop(g); setTimeout(ir, 500); } else ir(); },
   'quita-fuente'(v, d, ir) { v.fuentes.splice(d.i, 1); guarda(); ir(); },
@@ -123,7 +124,7 @@ export const acciones = {
   creditos(v) { const l = v.bloques.map(b => b.img).filter(Boolean); if (!l.length) return aviso('Primero elige al menos una foto.'); copia('Fotos: ' + [...new Set(l.map(f => `${f.a} (${f.l})`))].join(', '), 'Créditos copiados. Pégalos al final del texto o en un comentario.'); },
   estilo(v, d) { v.estilo = d.i; guarda(); document.querySelectorAll('[data-a=estilo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === d.i)); pinta(v); },
   fondo(v, d) { delete propia[v.id]; v.fondo = +d.i; guarda(); document.querySelectorAll('[data-a=fondo]').forEach(b => b.classList.toggle('sel', b.dataset.i === d.i)); pinta(v); },
-  async 'baja-portada'(v) { await pinta(v); try { $('#port').toBlob(b => baja(b, `portada-${nombre(v)}.png`), 'image/png'); } catch { aviso('Esa foto no permite descargar la portada. Descárgala y súbela tú.'); } },
+  async 'baja-portada'(v) { if (!await pinta(v)) return aviso('Falta la foto: todas las portadas llevan una. Elígela o súbela arriba.'); try { $('#port').toBlob(b => baja(b, `portada-${nombre(v)}.png`), 'image/png'); } catch { aviso('Esa foto no permite descargar la portada. Descárgala y súbela tú.'); } },
   prompter: v => prompter(v),
   'ia-copia'(v) { copia(pedido(v), 'Pedido copiado. Pégalo en Claude y trae la respuesta.'); $('#pega').hidden = false; $('#ia-estado').innerHTML = '1. Abre <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a> con la búsqueda web activada. 2. Pega el pedido. 3. Copia toda la respuesta y pégala aquí abajo.'; },
   'ia-pega'(v, d, ir) { try { const r = lee($('#respuesta').value); if (!vacio(v) && !confirm('¿Reemplazar el guion actual?')) return; aplica(v, r); ir(`#/video/${v.id}/historia`); aviso('Video armado. Ahora confirma los datos.'); } catch (e) { aviso(e.message); } },

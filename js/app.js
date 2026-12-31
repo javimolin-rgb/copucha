@@ -5,7 +5,7 @@ import { IDEAS, CATS, PELEAS, GANCHOS } from './ideas.js';
 import { copu, pop } from './copu.js';
 import { taller, monta, cambia, acciones, formularios, sube } from './taller.js';
 import { estudio, grafico } from './estudio.js';
-import { marca, combos, bioDe } from './marca.js';
+import { marca, combos, bioDe, pintaMarca } from './marca.js';
 import { quien } from './nombres.js';
 import { ajusta } from './mueve.js';
 import { calendario, listaLibres, buscaLibre, accionesCal, arrastre, cambiaFecha } from './calendario.js';
@@ -13,7 +13,7 @@ const app = $('#app'), NAV = [['inicio','Inicio'],['ideas','Ideas'],['videos','V
 const nav = () => $('#nav').innerHTML = `<a class="logo" href="#/inicio"><img src="marca/logo-${quien(estado().usuario).u}-blanco.svg" alt="${quien(estado().usuario).n}"></a>` + NAV.map(([k, n]) => `<a class="n ${k === 'ajustes' ? 'fin' : ''}" href="#/${k}">${n}</a>`).join('');
 let cat = 'todas', texto = '', filtro = 'pendientes', vista = 'banco', modo = 'cal', radar;
 const pil = v => `<span class="pil ${h(v.serie)}">${SERIES[v.serie]}</span>`;
-const estadoDe = v => v.hecho.publicar ? 'Publicado' : segundos(v) < 18 || v.bloques.some(b => /\[/.test(b.x)) ? 'Falta el guion' : faltaGrabar(v) ? 'Listo para grabar' : `${Math.round(avance(v) * 6)} de 6 pasos`;
+const estadoDe = v => v.hecho.publicar ? 'Publicado' : segundos(v) < 18 || v.bloques.some(b => /\[/.test(b.x)) ? 'Falta el guion' : faltaGrabar(v) ? 'Listo para grabar' : `${Math.round(avance(v) * PASOS.length)} de ${PASOS.length} pasos`;
 const faltaGrabar = v => ['historia','guion','fotos','portada'].every(k => v.hecho[k]) && !v.hecho.grabar;
 const fila = v => `<li>${dia(v.fecha)}<div><a class="tit" href="#/video/${h(v.id)}"><b>${h(v.titulo || 'Sin título')}</b></a><div class="fila" style="gap:8px;margin-top:5px">${pil(v)}<span class="s">${PELEAS.has(v.id) ? 'Pelea · ' : ''}${estadoDe(v)}</span></div></div><a class="b c" href="#/video/${h(v.id)}" aria-label="Abrir ${h(v.titulo)}">${v.hecho.publicar ? 'Ver' : 'Abrir'}</a></li>`;
 const ARRANQUE = () => [[`Crear @${quien(estado().usuario).u} en TikTok y en Instagram el mismo día`,'#/marca'],['Subir la foto de perfil y pegar la bio en las dos','#/marca'],['Pasar Instagram a cuenta de creador (en TikTok, revisa que tengas estadísticas activas)'],['Bajar CapCut e instalar la letra Bagel Fat One'],['Ver 5 historias de la tabla de «Estudio» anotando cuándo cambia la foto','#/estudio'],['Grabar 3 pruebas del mismo gancho y no publicar ninguna'],['Dejar 3 videos terminados antes de publicar el primero','#/videos'],['Avisarle a 10 amigos que te manden copuchas']];
@@ -22,7 +22,7 @@ const VISTAS = {
 inicio() {
   const S = estado(), l = porFecha(), p = l.find(v => !v.hecho.publicar), pub = l.filter(v => v.hecho.publicar), H = hoy(), sem = l.filter(v => !v.hecho.publicar && v !== p).slice(0, 4), con = l.filter(v => +v.num.vistas), at = p?.fecha ? dias(H, p.fecha) : 0;
   const cuando = !p ? '' : !p.fecha ? 'Sin fecha todavía' : at < 0 ? `Iba para el ${fecha(p.fecha)}` : at === 0 ? 'Se publica hoy' : at === 1 ? 'Se publica mañana' : `Se publica el ${fecha(p.fecha)}`;
-  return `<section class="hero"><div class="t">${p ? `<div class="fila">${pil(p)}<b>${cuando}</b></div><h1>${h(p.titulo || 'Tu próxima copucha')}</h1><p>${estadoDe(p) === 'Falta el guion' ? 'Todavía le falta el guion.' : avance(p) ? `${faltaGrabar(p) ? 'Guion, datos, fotos y portada están listos. Falta que lo grabes.' : `Llevas ${Math.round(avance(p) * 6)} de 6 pasos.`}` : 'Está todo armado. Solo falta tu voz.'}</p><a class="b" href="#/video/${h(p.id)}">Trabajar en este video</a>` : `<h1>Publicaste todo</h1><p>Elige la próxima historia.</p><a class="b" href="#/ideas">Ver ideas</a>`}</div>${copu(p ? .25 + avance(p) * .75 : 1)}</section>
+  return `<section class="hero"><div class="t">${p ? `<div class="fila">${pil(p)}<b>${cuando}</b></div><h1>${h(p.titulo || 'Tu próxima copucha')}</h1><p>${estadoDe(p) === 'Falta el guion' ? 'Todavía le falta el guion.' : avance(p) ? `${faltaGrabar(p) ? 'Guion, datos, fotos y portada están listos. Falta que lo grabes.' : `Llevas ${Math.round(avance(p) * PASOS.length)} de ${PASOS.length} pasos.`}` : 'Está todo armado. Solo falta tu voz.'}</p><a class="b" href="#/video/${h(p.id)}">Trabajar en este video</a>` : `<h1>Publicaste todo</h1><p>Elige la próxima historia.</p><a class="b" href="#/ideas">Ver ideas</a>`}</div>${copu(p ? .25 + avance(p) * .75 : 1)}</section>
   <section class="z"><div class="g dos"><div class="g"><h2>Lo que viene</h2><ul class="lista">${sem.map(fila).join('') || '<li><p>No hay nada más agendado.</p></li>'}</ul><p><a href="#/plan">Ver el plan completo</a></p></div>
   <div class="g" style="align-content:start"><h2>Para partir</h2><div>${ARRANQUE().map(([t, u], i) => `<label class="ch"><input type="checkbox" data-k="a${i}" ${S.checks['a' + i] ? 'checked' : ''}><span>${t}${u ? ` <a href="${u}">Ir</a>` : ''}</span></label>`).join('')}</div></div></div></section>
   ${con.length ? `<section class="z rosa"><div class="g"><h2>Tus números</h2><div class="cifras"><div><b>${pub.length}</b>publicados</div><div><b>${num(con.reduce((n, v) => n + +v.num.vistas, 0))}</b>vistas</div><div><b>${num(con.reduce((n, v) => n + (+v.num.seg || 0), 0))}</b>seguidores nuevos</div></div><div class="tabla"><table><thead><tr><th>Video</th><th class="n">Vistas</th><th class="n">Visto</th><th class="n">Guardados</th></tr></thead><tbody>${con.sort((a, b) => b.num.vistas - a.num.vistas).map(v => `<tr><td><a href="#/video/${h(v.id)}/publicar">${h(v.titulo)}</a></td><td class="n">${num(+v.num.vistas)}</td><td class="n">${v.num.visto ? h(v.num.visto) + '%' : '–'}</td><td class="n">${v.num.guard ? num(+v.num.guard) : '–'}</td></tr>`).join('')}</tbody></table></div></div></section>` : ''}
@@ -66,7 +66,7 @@ async function ve(mantiene) {
   const antes = location.hash; let html; try { html = r === 'video' ? taller(decodeURIComponent(id), paso) : await VISTAS[k](); } catch (e) { console.error(e); html = '<section class="z"><h1>No se pudo cargar esta sección</h1><p>Revisa tu conexión y vuelve a intentarlo.</p></section>'; }
   if (location.hash !== antes) return; app.innerHTML = html; document.title = (r === 'video' ? video(decodeURIComponent(id))?.titulo || 'Video' : NAV.find(n => n[0] === k)[1]) + ' · ' + quien(estado().usuario).n;
   scrollTo(0, mantiene === true ? y : 0); if (mantiene !== true) app.focus({ preventScroll: true });
-  const z = $('[data-video]'); if (z) monta(video(z.dataset.video), z.dataset.paso); if (k === 'estudio') grafico(); if (k === 'ideas' && vista === 'radar') pintaRadar(); $('.pasos [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const z = $('[data-video]'); if (z) monta(video(z.dataset.video), z.dataset.paso); if (k === 'estudio') grafico(); if (k === 'marca') pintaMarca(); if (k === 'ideas' && vista === 'radar') pintaRadar(); $('.pasos [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 const verCal = () => ve(true);
 const ir = a => { if (typeof a === 'string' && location.hash !== a) location.hash = a; else ve(true); };

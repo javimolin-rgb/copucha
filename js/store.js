@@ -8,7 +8,7 @@ export const suma = (f, n) => { const [a, m, d] = f.split('-').map(Number); retu
 export const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const copia = o => JSON.parse(JSON.stringify(o));
 export const SERIES = { gran:'La gran copucha', revento:'Reventó', chiclito:'Chiclito' };
-export const PASOS = [['historia','Historia'],['guion','Guion'],['fotos','Fotos'],['grabar','Grabar'],['portada','Portada'],['publicar','Publicar']];
+export const PASOS = [['historia','Historia'],['guion','Guion'],['fotos','Fotos'],['grabar','Grabar'],['subtitulos','Subtítulos'],['portada','Portada'],['publicar','Publicar']];
 export const nuevo = (base, extra = {}) => ({ ...copia(base), id: base.id || uid(), fecha: '', hecho: {}, conf: {}, link: '', num: {}, ...extra });
 export const deIdea = (i, fecha = '') => { const v = nuevo(VACIO, { id: 'i-' + i[0], titulo: i[1], pista: i[5], fecha }); v.bloques[0].x = i[2]; v.bloques[1].x = `${quien(S?.usuario).saludo} es la de…`; return v; };
 const LISTO = g => ({ historia: true, guion: true, ...(g.bloques.every(b => b.img) ? { fotos: true } : {}), ...(g.fondo != null ? { portada: true } : {}) });
@@ -19,7 +19,7 @@ const FECHAS = [['2027-01-04','betty'],['2027-01-06','titanic'],['2027-01-08','t
 // Dónde estaban en el calendario anterior (v4) los que cambiaron de fecha.
 const ANTES = { floricienta:'2027-01-08', shakira:'2027-01-13', quico:'2027-01-15', friends:'2027-01-20', pascal:'2027-01-22', monlaferte:'2027-01-27', selena:'2027-01-29', monstruo:'2027-02-12' };
 const LUNES = ['2027-01-18','2027-01-25','2027-02-01','2027-02-08','2027-02-15','2027-02-22'];
-const semilla = () => ({ v: 6, inicio: '2027-01-04', usuario: 'javicopucha', nombre: 'Javi', checks: {}, videos: [
+const semilla = () => ({ v: 7, inicio: '2027-01-04', usuario: 'javicopucha', nombre: 'Javi', checks: {}, videos: [
   ...FECHAS.map(([f, id, fijo]) => deGuion(id, { fecha: f, fijo: !!fijo })),
   ...LUNES.map((f, n) => nuevo(REVENTO, { id: 'r-' + (n + 2), fecha: f, titulo: `Reventó: semana del ${+f.slice(8)} de ${f[6] === '1' ? 'enero' : 'febrero'}` }))] });
 // Huella de los guiones de la primera versión: si el texto guardado calza, nadie lo tocó y se puede cambiar por el nuevo.
@@ -39,6 +39,9 @@ function alarga(v) {
   n.fondo = v.fondo != null && i >= 0 ? i : g.fondo; ajusta(n);
   return n;
 }
+// v7: la menta queda solo para los Chiclitos. Cambia el color de la portada solo donde seguía el que venía de fábrica.
+const MENTA = { parispaz:'menta', bsb:'menta', oasis:'menta', '31minutos':'menta', fraser:'menta', menudo:'menta', chucky:'menta', rebeldeway:'cereza', rubi:'cereza', grease:'cereza', violetta:'rosa' };
+const menta = e => { for (const v of e.videos) if (!v.hecho.publicar && MENTA[v.id] && v.estilo === MENTA[v.id]) v.estilo = GUIONES.find(g => g.id === v.id)?.estilo || v.estilo; return { ...e, v: 7 }; };
 const largos = e => { const videos = e.videos.map(alarga); for (const v of videos) if (!v.hecho.publicar) for (const b of v.bloques) b.x = saluda(b.x, e.usuario); return { ...e, v: 6, videos }; };
 // v5: calendario con más peleas. Mueve solo lo que sigue en su fecha original y no está grabado ni publicado, y agrega las peleas que faltan.
 function reordena(e) {
@@ -55,8 +58,9 @@ function reordena(e) {
   return { ...e, v: 5, videos: [...e.videos, ...nuevas] };
 }
 function alDia(e) {
-  if (e.v >= 6) return e;
-  if (e.v >= 5) return largos(e);
+  if (e.v >= 7) return e;
+  if (e.v >= 6) return menta(e);
+  if (e.v >= 5) return alDia(largos(e));
   if (e.v >= 3) return alDia(reordena(e));
   if (!(e.v >= 2)) e.videos = e.videos.map(v => {
     const g = GUIONES.find(g => g.id === v.id || 'i-' + g.id === v.id), vacio = v.id.startsWith('i-') && v.bloques.slice(2).every(b => !b.x.trim());

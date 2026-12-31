@@ -9,6 +9,7 @@ Plataforma para armar una cuenta de historias de famosos en TikTok e Instagram. 
 - **Inicio:** el próximo video y la lista para partir.
 - **Ideas:** 48 historias con guion listo (24 son peleas), el radar de farándula del día y fórmulas de gancho.
 - **Videos:** cada video en seis pasos: historia, guion, fotos, grabar, portada y publicar. Hay 62 guiones listos, cada uno con sus datos, fuentes, fotos y portada.
+- **Subtítulos:** cada video tiene un paso para subir el archivo ya grabado. La plataforma transcribe la voz en el navegador, corrige los nombres con el guion y entrega un MP4 con los subtítulos puestos en los estilos de la marca (`js/subtitulos.js`, `js/subs.js`, `js/voz.js`). El video nunca sale del aparato. Usa [Transformers.js](https://github.com/huggingface/transformers.js) (Apache 2.0), que se carga desde jsDelivr con la versión fija, y [Mediabunny](https://mediabunny.dev) (MPL 2.0), que está en `lib/`. El modelo Whisper se baja de Hugging Face la primera vez.
 - **Plan:** doce semanas desde el 4 de enero, con una pelea cada viernes y dos semanas para el Festival de Viña 2027. Las historias se mueven en un calendario y las demás se acomodan solas (`js/mueve.js`); ahí mismo están las frases que cambian si un guion sale otro día.
 - **Estudio:** qué le funciona al perfil de referencia, con 3.293 publicaciones medidas.
 - **Marca:** logo, colores, letras, voz, bios, archivos y otros nombres de usuario por si el elegido está tomado (al cambiarlo cambia todo lo demás).
