@@ -1,11 +1,15 @@
 // Pasa la voz a texto dentro del navegador (Whisper). Corre aparte para que la página no se pegue.
 // El audio no sale del aparato: lo único que se baja es el modelo, y queda guardado para la próxima.
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js';
-env.allowLocalModels = false;
+// La biblioteca se carga con la versión fija; si un servidor no responde, prueba con el otro.
+const SITIOS = ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/'];
+async function biblioteca() {
+  let e; for (const s of SITIOS) try { const T = await import(s + '@huggingface/transformers@4.4.0/dist/transformers.min.js'); T.env.allowLocalModels = false; if (s !== SITIOS[0]) T.env.backends.onnx.wasm.wasmPaths = `${s}onnxruntime-web@1.31.1/dist/`; return T; } catch (x) { e = x; }
+  throw e;
+}
 const HZ = 16000, PESO = 78e6; let voz;
 async function prepara() {
-  const partes = {};
-  voz ||= await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, device: 'wasm',
+  if (voz) return; const partes = {}, { pipeline } = await biblioteca();
+  voz = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, device: 'wasm',
     progress_callback: p => { if (p.status !== 'progress' || !p.total) return; partes[p.file] = [p.loaded, p.total]; const l = Object.values(partes); postMessage({ t: 'baja', p: Math.min(1, l.reduce((n, x) => n + x[0], 0) / Math.max(PESO, l.reduce((n, x) => n + x[1], 0))) }); } });
 }
 onmessage = async ({ data }) => {

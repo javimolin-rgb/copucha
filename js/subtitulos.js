@@ -4,7 +4,7 @@ import { guarda, avance, PASOS } from './store.js';
 import { HZ, ESTILOS_SUB, trozos, calza, agrupa, textoDe, corrige, srt, enPantalla, letras, pinta } from './subs.js';
 const vivo = {}; // por video: { file, url, fase, p, hecho }. El archivo no se guarda; el texto sí.
 let mb, equipo = [], corre = null, ultimo = '';
-const lib = () => mb ||= import('../lib/mediabunny.min.js');
+const lib = () => mb ||= import('../lib/mediabunny.min.js').catch(() => new Promise(r => setTimeout(r, 1500)).then(() => import('../lib/mediabunny.min.js?2'))).catch(e => { mb = null; throw e; });
 const mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, 0)}`;
 const caja = v => { const z = $('#subs'); return z?.dataset.de === v.id ? z : null; };
 const opc = v => ({ estilo: v.subs.estilo || 'chicle', alto: +(v.subs.alto ?? .66), tam: +(v.subs.tam || 1), menta: v.serie === 'chiclito' });
@@ -17,7 +17,7 @@ const elige = (t, c = '') => `<label class="b ${c}">${t}<input type="file" id="m
 function arma(v) {
   const z = caja(v); if (!z) return; const o = vivo[v.id] || {}, s = v.subs;
   if (o.fase === 'oye') { z.innerHTML = `<div class="caja"><h3 id="sub-que">Preparando…</h3><div class="barra"><i id="sub-barra" style="width:2%"></i></div><p class="s">Puedes seguir en otra sección, pero no cierres esta pestaña.${movil ? ' Deja la pantalla encendida.' : ''}</p><div><button class="b c" data-a="sub-para">Cancelar</button></div></div>`; return avanza(v); }
-  if (!s) { z.innerHTML = `<div class="caja suelta"><h3>Sube tu video</h3><p>Mejor si ya está editado y con los silencios cortados. Sirve MP4 o MOV, vertical, sin subtítulos puestos.</p>${o.mal ? `<p role="alert"><b>${h(o.mal)}</b></p>` : ''}<div>${elige('Elegir video')}</div><p class="s">La primera vez se baja el programa que escucha, unos 100 MB. Hazlo con wifi; después queda guardado.</p></div>`; return; }
+  if (!s) { z.innerHTML = `<div class="caja suelta"><h3>Sube tu video</h3><p>Mejor si ya está editado y con los silencios cortados. Sirve MP4 o MOV, vertical, sin subtítulos puestos.</p>${o.mal ? `<p role="alert"><b>${h(o.mal)}</b></p>${o.detalle && o.detalle !== o.mal ? `<p class="s">Detalle técnico, por si sigue pasando: ${h(o.detalle.slice(0, 200))}</p>` : ''}` : ''}<div>${elige('Elegir video')}</div><p class="s">La primera vez se baja el programa que escucha, unos 100 MB. Hazlo con wifi; después queda guardado.</p></div>`; return; }
   const dudas = s.g.filter(b => b.d).length;
   z.innerHTML = `<div class="sub-dos"><div class="g sub-ve">${o.url ? `<div class="sub-v"><video id="sub-video" src="${o.url}" playsinline controls preload="auto"></video><canvas id="sub-tela" aria-hidden="true"></canvas></div>` : `<div class="caja"><p>Tus subtítulos están guardados. Vuelve a elegir el video para verlo y descargarlo.</p><div>${elige('Elegir video')}</div></div>`}</div>
   <div class="g"><div class="chips" role="group" aria-label="Estilo">${Object.entries(ESTILOS_SUB).map(([k, n]) => `<button data-a="sub-estilo" data-i="${k}" aria-pressed="${opc(v).estilo === k}">${n}</button>`).join('')}</div>
@@ -84,7 +84,7 @@ const esRed = e => /fetch|network|load|abrir el programa/i.test(e.message);
 // Si se corta la conexión mientras baja el programa, espera un poco y prueba de nuevo, hasta tres veces.
 async function insiste(a, di) {
   for (let n = 1; ; n++) try { return await escucha(a, di); }
-  catch (e) { suelta(); console.warn('Subtítulos, intento', n, e.message); if (n > 2 || !esRed(e)) throw e; di('Se cortó la conexión. Pruebo de nuevo:', 0); await new Promise((ok, no) => { corre = () => no(new Error('cancelado')); setTimeout(ok, n * 2000); }); }
+  catch (e) { suelta(); console.warn('Subtítulos, intento', n, e.message); if (n > 2 || !esRed(e)) throw e; di('Se cortó la conexión. Pruebo de nuevo:', 0); await new Promise((ok, no) => { corre = () => no(new Error('cancelado')); setTimeout(ok, n * 4000); }); }
 }
 async function despierta() { try { return await navigator.wakeLock?.request('screen'); } catch {} }
 
@@ -99,7 +99,7 @@ export async function subeVideo(v, file) {
     di(v, 'Sacando el sonido:', .02); const w = await insiste(await audio(file), (q, p) => di(v, q, p)); if (w.length < 2) throw new Error('No escuché ninguna voz en ese video.');
     const c = calza(w, v.bloques.map(b => b.x).join(' ')), guion = c.some((p, i) => p[0] !== w[i]?.[0]) || c.length !== w.length;
     v.subs = { g: agrupa(c), guion, estilo: ultimo || 'chicle', alto: .66, tam: 1, n: 0 }; guarda(true); aviso('Subtítulos listos. Revísalos antes de crear el video.');
-  } catch (e) { suelta(); vivo[v.id] = e.message === 'cancelado' ? {} : { mal: /memory|alloc|oom/i.test(e.message) ? 'Este aparato se quedó sin memoria. Cierra otras pestañas o prueba en un computador.' : esRed(e) ? 'No pude bajar el programa que escucha. Revisa tu conexión y prueba de nuevo.' : e.message }; }
+  } catch (e) { suelta(); vivo[v.id] = e.message === 'cancelado' ? {} : { detalle: e.message, mal: /memory|alloc|oom/i.test(e.message) ? 'Este aparato se quedó sin memoria. Cierra otras pestañas o prueba en un computador.' : esRed(e) ? 'No pude bajar el programa que escucha. Revisa tu conexión y prueba de nuevo.' : e.message }; }
   finally { corre = null; delete vivo[v.id].fase; luz?.release?.(); arma(v); if (v.subs) caja(v)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 }
 
