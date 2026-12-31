@@ -573,7 +573,7 @@ export const BANCO = [
   ojo:['Tema serio, sin chistes. No digas que el papá la mató: nunca se probó.','Las versiones sobre dónde se la vio por última vez no calzan entre sí. Por eso el guion dice «aseguró».','Antes de grabar, busca si hay noticias del caso.'],
   caption:'Lo que se sabe, y nada más que lo que se sabe 🫧', tags:'#luismiguel #marcelabasteri #historias #misterio #copucha' },
 
-{ id:'damasgratis', serie:'gran', titulo:'Damas Gratis nació en una silla de ruedas', portada:['DAMAS GRATIS','nació con yeso'],
+{ id:'damasgratis', serie:'gran', titulo:'Damas Gratis nació en una silla de ruedas', portada:['DAMAS GRATIS','en silla de ruedas'],
   otros:['¿Me creerías si te digo que Damas Gratis existe porque a uno no lo dejaban componer?','¿Tú bailaste cumbia villera? Entonces le debes algo a un choque en moto.'],
   bloques:[
   ['Gancho','¿Te imaginas quebrarte las dos piernas en moto, quedar meses en cama, y usar ese tiempo para inventar la música que va a sonar en todos los carretes de Latinoamérica? Le pasó a Pablo Lescano.','Pablo Lescano'],
